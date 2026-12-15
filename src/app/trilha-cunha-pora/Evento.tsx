@@ -28,7 +28,7 @@ const EVENTO = {
   data: "24/01/2027",
   dataLonga: "Domingo, 24 de janeiro de 2027",
   iso: "2027-01-24T07:00:00-03:00",
-  cidade: "Cunha Porã · SC",
+  cidade: "Cunha Porã - SC",
   instagram: "trilhacunhapora",
   valor: 1000,
 };
@@ -40,7 +40,7 @@ const PROVA: Prova = {
   dia: "24",
   mes: "JAN",
   distancia: "Por equipes",
-  local: "Cunha Porã · SC",
+  local: "Cunha Porã - SC",
 };
 
 const moeda = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -116,64 +116,42 @@ function Contagem() {
   );
 }
 
-function Tabua({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return (
-    <span
-      className={`relative inline-block rounded-md px-4 py-1.5 shadow-[0_6px_0_rgb(0_0_0/0.35)] ${className}`}
-      style={{
-        background: `repeating-linear-gradient(0deg, ${COR.madeira} 0 6px, ${COR.madeiraClara} 6px 7px, ${COR.madeira} 7px 13px)`,
-      }}
-    >
-      {children}
-    </span>
-  );
-}
-
 function CenarioHero() {
+  // Fundo sóbrio: brilho suave do amanhecer, curvas de nível discretas e uma serra baixa no rodapé.
   return (
-    <svg
-      viewBox="0 0 400 300"
-      preserveAspectRatio="xMidYMax slice"
-      className="absolute inset-0 h-full w-full"
-      aria-hidden="true"
-    >
-      <defs>
-        <radialGradient id="cp-sol" cx="78%" cy="30%" r="60%">
-          <stop offset="0" stopColor="#FFE680" />
-          <stop offset="0.25" stopColor="#F59E0B" stopOpacity=".9" />
-          <stop offset="0.6" stopColor="#B45309" stopOpacity=".35" />
-          <stop offset="1" stopColor={COR.mata} stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <rect width="400" height="300" fill="url(#cp-sol)" />
-      <g stroke="#FFE680" strokeOpacity=".25" strokeWidth="3">
-        {Array.from({ length: 12 }).map((_, i) => {
-          const a = ((i + 0.5) / 12) * Math.PI * 2;
-          return (
-            <line
-              key={i}
-              x1={312 + Math.cos(a) * 30}
-              y1={90 + Math.sin(a) * 30}
-              x2={312 + Math.cos(a) * 140}
-              y2={90 + Math.sin(a) * 140}
-            />
-          );
-        })}
-      </g>
-      <circle cx="312" cy="90" r="26" fill="#FFF3B0" />
-      <path d="M0 210 L60 150 L110 190 L170 120 L240 185 L300 140 L400 200 V300 H0Z" fill="#2E5A36" opacity=".8" />
-      <path d="M0 240 L80 190 L150 230 L230 175 L320 225 L400 195 V300 H0Z" fill={COR.mataClara} />
-      <path d="M0 270 L90 235 L200 262 L300 230 L400 255 V300 H0Z" fill={COR.mata} />
-      <path
-        d="M30 300 C80 270 120 285 170 262 S260 240 300 228"
-        stroke={COR.sol}
-        strokeWidth="3"
-        strokeDasharray="6 7"
-        fill="none"
-        strokeLinecap="round"
-        opacity=".8"
+    <div className="absolute inset-0" aria-hidden="true">
+      <div
+        className="absolute inset-0"
+        style={{
+          background: `radial-gradient(70% 60% at 85% 0%, rgb(245 158 11 / 0.28), transparent 70%), linear-gradient(180deg, #0B2415 0%, ${COR.mata} 100%)`,
+        }}
       />
-    </svg>
+      <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full">
+        <g fill="none" stroke="#FFFFFF" strokeOpacity="0.05" strokeWidth="1.2">
+          {Array.from({ length: 9 }).map((_, i) => {
+            const k = i * 22;
+            return (
+              <path
+                key={i}
+                d={`M${520 - k} ${40 - k / 3} C ${640 + k} ${-10 - k / 2}, ${820 + k} ${120 + k / 2}, ${760 + k / 2} ${260 + k} S ${560 - k / 2} ${300 + k}, ${520 - k} ${40 - k / 3}`}
+              />
+            );
+          })}
+        </g>
+      </svg>
+      <svg
+        viewBox="0 0 1200 90"
+        preserveAspectRatio="none"
+        className="absolute inset-x-0 bottom-0 h-16 w-full sm:h-20"
+      >
+        <path
+          d="M0 70 L120 48 L210 62 L330 30 L450 58 L560 40 L690 66 L820 34 L940 56 L1060 42 L1200 60 V90 H0Z"
+          fill="#FFFFFF"
+          fillOpacity="0.05"
+        />
+        <path d="M0 82 L160 64 L300 78 L470 58 L640 80 L800 62 L980 78 L1200 66 V90 H0Z" fill="#081B10" fillOpacity="0.6" />
+      </svg>
+    </div>
   );
 }
 
@@ -223,7 +201,7 @@ export function EventoCunhaPora() {
   if (modo === "cadastro") {
     return (
       <CadastroEquipe
-        grupo={{ nome: EVENTO.nome, cidade: `${EVENTO.data} · Cunha Porã` }}
+        grupo={{ nome: EVENTO.nome, cidade: `${EVENTO.data} · ${EVENTO.cidade}` }}
         provas={[PROVA]}
         Logo={LogoCunhaPora}
         corCabecalho="bg-[#0F2E1B]"
@@ -244,29 +222,27 @@ export function EventoCunhaPora() {
       {/* ---------------- Hero ---------------- */}
       <header className="relative overflow-hidden text-white" style={{ background: COR.mata }}>
         <CenarioHero />
-        <div className="relative mx-auto max-w-5xl px-4 pt-6 pb-16 sm:px-6 lg:pt-10 lg:pb-24">
+        <div className="relative mx-auto max-w-5xl px-4 pt-6 pb-24 sm:px-6 lg:pt-10 lg:pb-32">
           <div className="flex items-center justify-between">
             <LogoCunhaPora className="h-14 w-14 drop-shadow-lg sm:h-16 sm:w-16" />
             <span
-              className="inline-flex rotate-[-4deg] items-center gap-2 rounded-lg px-3 py-2 font-display text-sm font-extrabold tracking-wide uppercase shadow-lg sm:text-base"
-              style={{ background: COR.vermelho }}
+              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold tracking-wide uppercase backdrop-blur"
             >
-              <Megaphone className="h-4 w-4" /> Está chegando!
+              <span className="h-2 w-2 animate-pulsa rounded-full" style={{ background: COR.vermelho }} />
+              <Megaphone className="h-3.5 w-3.5" /> Está chegando
             </span>
           </div>
 
-          <h1 className="mt-10 font-display leading-[0.85] font-extrabold uppercase italic drop-shadow-[0_4px_0_rgb(0_0_0/0.45)]">
-            <span className="block text-6xl sm:text-8xl">Trilha</span>
-            <span className="block text-6xl sm:text-8xl" style={{ color: COR.sol }}>
-              Rústica
-            </span>
+          <p className="mt-12 text-sm font-semibold tracking-[0.25em] uppercase" style={{ color: COR.sol }}>
+            24 de janeiro de 2027
+          </p>
+          <h1 className="mt-3 font-display text-5xl leading-[0.95] font-extrabold tracking-tight sm:text-7xl">
+            Trilha Rústica
+            <br />
+            <span style={{ color: COR.sol }}>Cunha Porã</span>
           </h1>
-          <Tabua className="mt-4 -rotate-2">
-            <span className="font-display text-2xl font-extrabold tracking-wide uppercase sm:text-4xl">Cunha Porã</span>
-          </Tabua>
-
-          <p className="mt-8 max-w-md font-display text-2xl leading-tight font-bold uppercase sm:text-3xl">
-            Traga a sua <span style={{ color: COR.sol }}>equipe</span> e venha para mais um desafio!
+          <p className="mt-5 max-w-lg text-lg leading-relaxed text-white/80 sm:text-xl">
+            Traga a sua equipe e venha participar de mais um desafio. Uma equipe, um desafio, uma grande aventura.
           </p>
 
           <div className="mt-6 flex flex-wrap gap-2 text-sm font-semibold">
@@ -284,7 +260,7 @@ export function EventoCunhaPora() {
           <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
             <button
               onClick={inscrever}
-              className="inline-flex items-center justify-center gap-2 rounded-full px-7 py-4 text-lg font-extrabold text-ink shadow-[0_6px_0_rgb(0_0_0/0.35)] transition active:translate-y-1 active:shadow-none"
+              className="inline-flex items-center justify-center gap-2 rounded-full px-7 py-4 text-lg font-bold text-ink shadow-lg transition hover:brightness-95"
               style={{ background: COR.sol }}
             >
               Inscrever minha equipe <ArrowRight className="h-5 w-5" />
@@ -326,7 +302,7 @@ export function EventoCunhaPora() {
 
         <div className="mt-8 grid gap-3 sm:grid-cols-3">
           <Info icone={CalendarDays} rotulo="Quando" valor={EVENTO.dataLonga} />
-          <Info icone={MapPin} rotulo="Onde" valor="Cunha Porã · Santa Catarina" />
+          <Info icone={MapPin} rotulo="Onde" valor={EVENTO.cidade} />
           <Info icone={Users} rotulo="Formato" valor="Trilha rústica por equipes" />
         </div>
       </section>
@@ -420,7 +396,7 @@ export function EventoCunhaPora() {
 
       {/* ---------------- Chamada final ---------------- */}
       <section className="mx-auto max-w-5xl px-4 pt-16 pb-12 text-center sm:px-6">
-        <p className="font-display text-4xl leading-none font-extrabold uppercase italic sm:text-6xl">
+        <p className="font-display text-4xl leading-none font-extrabold sm:text-6xl">
           É guerra!
           <br />
           <span style={{ color: COR.vermelho }}>Venha viver essa emoção.</span>
