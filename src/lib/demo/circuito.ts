@@ -42,7 +42,7 @@ export const PROVAS: Prova[] = [
   { id: 1, nome: "Largada do Lajeado", tipo: "Corrida", descricao: "Arrancada em estrada de chão até a entrada da mata.", km: 0, x: 200, y: 720 },
   { id: 2, nome: "Subida do Pinheiro", tipo: "Subida", descricao: "Rampa íngreme entre araucárias. Quem poupa perna aqui, ganha lá na frente.", km: 2.4, x: 92, y: 636 },
   { id: 3, nome: "Travessia do Rio", tipo: "Água", descricao: "A equipe atravessa o rio de mãos dadas, com água na cintura.", km: 4.1, x: 210, y: 566 },
-  { id: 4, nome: "Muro de Toras", tipo: "Obstáculo", descricao: "Muro de 2,5 m. Ninguém passa sozinho: a equipe inteira tem que subir.", km: 6.3, x: 318, y: 492 },
+  { id: 4, nome: "Tiro ao Alvo", tipo: "Precisão", descricao: "Arco e flecha a 15 metros. Cada integrante atira 3 flechas e cada erro custa 30 segundos.", km: 6.3, x: 318, y: 492 },
   { id: 5, nome: "Lamaçal do Banhado", tipo: "Lama", descricao: "300 metros de barro até o joelho.", km: 8.5, x: 196, y: 420 },
   { id: 6, nome: "Paredão da Pedreira", tipo: "Escalada", descricao: "Subida técnica com corda na antiga pedreira.", km: 10.8, x: 70, y: 344 },
   { id: 7, nome: "Carga de Pneus", tipo: "Força", descricao: "Cada equipe carrega 4 pneus por 400 metros.", km: 13.2, x: 176, y: 266 },

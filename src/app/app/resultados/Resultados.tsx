@@ -15,6 +15,7 @@ import {
   duelo,
   formatarTempo,
 } from "@/lib/demo/circuito";
+import { IconeProva } from "./IconesProvas";
 
 const anton = Anton({ weight: "400", subsets: ["latin"], variable: "--font-anton" });
 
@@ -197,14 +198,18 @@ function Mapa({ abrir, ativa }: { abrir: (p: number) => void; ativa: number | nu
               className="cursor-pointer outline-none"
             >
               <circle cx={p.x} cy={p.y} r="30" fill="transparent" />
-              {sel && <circle cx={p.x} cy={p.y} r="24" fill={COR} fillOpacity=".25" className="animate-ping origin-center [transform-box:fill-box]" />}
-              <circle cx={p.x} cy={p.y} r="17" fill={sel ? COR : "#0a0a0a"} stroke={COR} strokeWidth="2.5" />
-              <text x={p.x} y={p.y + 5} textAnchor="middle" fontSize="14" fontWeight="700" fill={sel ? "#0a0a0a" : "#fff"}>
+              {sel && <circle cx={p.x} cy={p.y} r="26" fill={COR} fillOpacity=".25" className="animate-ping origin-center [transform-box:fill-box]" />}
+              <circle cx={p.x} cy={p.y} r="19" fill={sel ? COR : "#0a0a0a"} stroke={COR} strokeWidth="2.5" />
+              <g style={{ color: sel ? "#0a0a0a" : COR }}>
+                <IconeProva id={p.id} x={p.x - 11} y={p.y - 11} size={22} />
+              </g>
+              <circle cx={p.x + 15} cy={p.y - 15} r="8" fill="#F5F3EE" />
+              <text x={p.x + 15} y={p.y - 11.5} textAnchor="middle" fontSize="10" fontWeight="800" fill="#0a0a0a">
                 {p.id}
               </text>
               <text
-                x={direita ? p.x + 26 : p.x - 26}
-                y={p.y - 3}
+                x={direita ? p.x + 30 : p.x - 30}
+                y={p.y - 1}
                 textAnchor={direita ? "start" : "end"}
                 fontSize="12.5"
                 fontWeight="600"
@@ -212,7 +217,7 @@ function Mapa({ abrir, ativa }: { abrir: (p: number) => void; ativa: number | nu
               >
                 {p.nome}
               </text>
-              <text x={direita ? p.x + 26 : p.x - 26} y={p.y + 13} textAnchor={direita ? "start" : "end"} fontSize="11" fill="#fff" fillOpacity=".55">
+              <text x={direita ? p.x + 30 : p.x - 30} y={p.y + 15} textAnchor={direita ? "start" : "end"} fontSize="11" fill="#fff" fillOpacity=".55">
                 {p.km} km · melhor: {EQUIPES[venc].sigla}
               </text>
             </g>
@@ -270,10 +275,20 @@ function DetalheProva({ p, abrirEquipe }: { p: number; abrirEquipe: (e: number) 
   const venc = linhas[0];
   return (
     <div>
-      <p className="text-xs font-bold tracking-widest text-[--cor] uppercase" style={{ color: COR }}>
-        Prova {String(prova.id).padStart(2, "0")} · {prova.tipo} · km {prova.km}
-      </p>
-      <h3 className={`${T} mt-1 text-4xl leading-none`}>{prova.nome}</h3>
+      <div className="flex items-center gap-4">
+        <span
+          className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border-2"
+          style={{ borderColor: COR, color: COR, background: `${COR}14` }}
+        >
+          <IconeProva id={prova.id} className="h-9 w-9" />
+        </span>
+        <div className="min-w-0">
+          <p className="text-xs font-bold tracking-widest uppercase" style={{ color: COR }}>
+            Prova {String(prova.id).padStart(2, "0")} · {prova.tipo} · km {prova.km}
+          </p>
+          <h3 className={`${T} mt-1 text-4xl leading-none`}>{prova.nome}</h3>
+        </div>
+      </div>
       <p className="mt-2 text-white/70">{prova.descricao}</p>
 
       <div className="mt-5 flex items-center gap-4 rounded-2xl border p-4" style={{ borderColor: `${MEDALHA[0]}66`, background: `${MEDALHA[0]}12` }}>
@@ -491,7 +506,10 @@ function DetalheEquipe({
           {PROVAS.map((p, i) => (
             <tr key={p.id} onClick={() => abrirProva(i)} className="cursor-pointer border-t border-white/5 hover:bg-white/[0.04]">
               <td className="py-2.5 pr-2">
-                <span className="text-white/40">{p.id}.</span> {p.nome}
+                <span className="inline-flex items-center gap-2">
+                  <IconeProva id={p.id} className="h-4 w-4 shrink-0" />
+                  {p.nome}
+                </span>
               </td>
               <td className="py-2.5 text-right font-mono tabular-nums text-white/70">{formatarTempo(TEMPOS[e][i])}</td>
               <td className="py-2.5 text-right font-bold" style={{ color: POSICOES[e][i] <= 3 ? MEDALHA[POSICOES[e][i] - 1] : undefined }}>
@@ -634,13 +652,13 @@ export function Resultados() {
                     onClick={() => abrirProva(i)}
                     className="flex w-full items-center gap-3 rounded-xl border border-white/10 bg-[#141414] px-4 py-3 text-left hover:border-white/25"
                   >
-                    <span className={`${T} w-8 text-2xl`} style={{ color: COR }}>
-                      {String(p.id).padStart(2, "0")}
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10" style={{ color: COR }}>
+                      <IconeProva id={p.id} className="h-6 w-6" />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold">{p.nome}</span>
                       <span className="text-xs text-white/50">
-                        {p.tipo} · km {p.km}
+                        Prova {p.id} · {p.tipo} · km {p.km}
                       </span>
                     </span>
                     <span className="text-right">
