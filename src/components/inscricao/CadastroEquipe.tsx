@@ -18,52 +18,40 @@ import {
   Users,
 } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { Simbolo } from "@/components/Logo";
 
 /* ================================================================== */
 /* Dados de exemplo (nada é salvo em banco nesta demonstração)        */
 /* ================================================================== */
 
-const GRUPO = {
-  nome: "Trilheiros do Oeste",
-  cidade: "Chapecó · SC",
-  slug: "trilheiros-do-oeste",
+export type Prova = {
+  id: string;
+  nome: string;
+  data: string;
+  dia: string;
+  mes: string;
+  distancia: string;
+  local: string;
 };
 
-const VALOR_EQUIPE = 1000;
-const MIN_MEMBROS = 2; // além do responsável
-const MAX_MEMBROS = 9; // equipe de até 10 pessoas
+export type ConfigEvento = {
+  grupo: { nome: string; cidade: string };
+  provas: Prova[];
+  Logo: ComponentType<{ className?: string }>;
+  /** classes do fundo do cabeçalho */
+  corCabecalho?: string;
+  valorEquipe?: number;
+  /** integrantes além do responsável */
+  maxMembros?: number;
+  /** quando existe, mostra "Informações do evento" para voltar */
+  onVoltar?: () => void;
+};
 
-const PROVAS = [
-  {
-    id: "serra",
-    nome: "Desafio Serra do Oeste",
-    data: "07/03/2027",
-    dia: "07",
-    mes: "MAR",
-    distancia: "15 km",
-    local: "Serra do Oeste, Chapecó",
-  },
-  {
-    id: "cachoeiras",
-    nome: "Trilha das Cachoeiras",
-    data: "18/04/2027",
-    dia: "18",
-    mes: "ABR",
-    distancia: "21 km",
-    local: "Parque das Cachoeiras, Xanxerê",
-  },
-  {
-    id: "noturna",
-    nome: "Noturna do Pinhal",
-    data: "12/06/2027",
-    dia: "12",
-    mes: "JUN",
-    distancia: "10 km",
-    local: "Pinhal, São Miguel do Oeste",
-  },
-];
+const MIN_MEMBROS = 2; // além do responsável
+
+const Ctx = createContext<Required<Omit<ConfigEvento, "onVoltar">> & { onVoltar?: () => void }>(null!);
+const useEvento = () => useContext(Ctx);
 
 const moeda = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
@@ -144,7 +132,7 @@ const agora = () => new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", mi
 /* Peças visuais                                                      */
 /* ================================================================== */
 
-function LogoGrupo({ className = "h-14 w-14" }: { className?: string }) {
+export function LogoTrilheiros({ className = "h-14 w-14" }: { className?: string }) {
   return (
     <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
       <circle cx="32" cy="32" r="32" fill="#14532D" />
@@ -255,7 +243,8 @@ function AvisoDemo() {
 /* Termo (modelo)                                                     */
 /* ================================================================== */
 
-function TextoTermo({ prova }: { prova?: (typeof PROVAS)[number] }) {
+function TextoTermo({ prova }: { prova?: Prova }) {
+  const { grupo } = useEvento();
   return (
     <div className="space-y-3 text-sm leading-relaxed text-ink/80">
       <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">
@@ -264,7 +253,7 @@ function TextoTermo({ prova }: { prova?: (typeof PROVAS)[number] }) {
       <p>
         Declaro que estou em boas condições de saúde e apto(a) a participar da prova{" "}
         <strong>{prova?.nome ?? "escolhida"}</strong>
-        {prova ? `, em ${prova.data}` : ""}, organizada pelo grupo {GRUPO.nome}.
+        {prova ? `, em ${prova.data}` : ""}, organizada por {grupo.nome}.
       </p>
       <p>
         Estou ciente de que trilhas envolvem terreno irregular, subidas, descidas, travessias de água e exposição ao
@@ -364,10 +353,26 @@ function Assinatura({ onChange }: { onChange: (ok: boolean) => void }) {
 
 type Tela = "cadastro" | "painel" | "membro";
 
-export function CadastroEquipe() {
+export function CadastroEquipe({
+  corCabecalho = "bg-gradient-to-b from-green-900 to-green-800",
+  valorEquipe = 1000,
+  maxMembros = 9,
+  ...resto
+}: ConfigEvento) {
+  const config = { corCabecalho, valorEquipe, maxMembros, ...resto };
+  return (
+    <Ctx.Provider value={config}>
+      <Fluxo />
+    </Ctx.Provider>
+  );
+}
+
+function Fluxo() {
+  const { provas, valorEquipe: VALOR_EQUIPE, maxMembros: MAX_MEMBROS, onVoltar } = useEvento();
+  const primeiro = provas.length === 1 ? 2 : 1;
   const [tela, setTela] = useState<Tela>("cadastro");
-  const [passo, setPasso] = useState(1);
-  const [provaId, setProvaId] = useState<string>("");
+  const [passo, setPasso] = useState(primeiro);
+  const [provaId, setProvaId] = useState<string>(provas.length === 1 ? provas[0].id : "");
   const [equipe, setEquipe] = useState("");
   const [resp, setResp] = useState<Responsavel>(vazioResp);
   const [membros, setMembros] = useState<{ nome: string; email: string }[]>([
@@ -382,7 +387,7 @@ export function CadastroEquipe() {
   const [membroAberto, setMembroAberto] = useState<string>("");
   const [aviso, setAviso] = useState("");
 
-  const prova = PROVAS.find((p) => p.id === provaId);
+  const prova = provas.find((p) => p.id === provaId);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -589,9 +594,9 @@ export function CadastroEquipe() {
 
       <main className="mx-auto max-w-2xl px-4 pt-6 pb-32">
         {/* indicador de passos */}
-        <ol className="grid grid-cols-4 gap-2">
-          {PASSOS.map((p, i) => {
-            const n = i + 1;
+        <ol className={`grid gap-2 ${primeiro === 1 ? "grid-cols-4" : "grid-cols-3"}`}>
+          {PASSOS.slice(primeiro - 1).map((p, i) => {
+            const n = i + primeiro;
             const feito = n < passo;
             const atual = n === passo;
             return (
@@ -600,7 +605,7 @@ export function CadastroEquipe() {
                   className={`h-1.5 rounded-full ${feito ? "bg-green-600" : atual ? "bg-largada" : "bg-ink/10"}`}
                 />
                 <span className={`mt-2 block text-xs font-semibold ${atual ? "text-ink" : "text-ink/45"}`}>
-                  {n}. {p}
+                  {i + 1}. {p}
                 </span>
               </li>
             );
@@ -614,7 +619,7 @@ export function CadastroEquipe() {
               O valor é <strong>{moeda(VALOR_EQUIPE)} por equipe</strong>, com até {MAX_MEMBROS + 1} pessoas.
             </p>
             <div className="mt-6 space-y-3">
-              {PROVAS.map((p) => {
+              {provas.map((p) => {
                 const sel = p.id === provaId;
                 return (
                   <button
@@ -795,7 +800,11 @@ export function CadastroEquipe() {
           <section className="mt-8">
             <h1 className="font-display text-3xl font-extrabold">Confira e pague</h1>
             <div className="mt-6 space-y-3 rounded-3xl bg-white p-5 ring-1 ring-ink/5 sm:p-6">
-              <Linha rotulo="Prova" valor={`${prova?.nome} · ${prova?.data}`} onEditar={() => setPasso(1)} />
+              <Linha
+                rotulo="Prova"
+                valor={`${prova?.nome} · ${prova?.data}`}
+                onEditar={primeiro === 1 ? () => setPasso(1) : undefined}
+              />
               <Linha rotulo="Equipe" valor={equipe} onEditar={() => setPasso(2)} />
               <Linha rotulo="Responsável" valor={`${resp.nome} · ${resp.email}`} onEditar={() => setPasso(2)} />
               <Linha
@@ -843,8 +852,12 @@ export function CadastroEquipe() {
       {/* barra fixa de navegação: fácil de alcançar com o polegar */}
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-ink/10 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-2xl gap-3 px-4 py-3">
-          {passo > 1 && (
-            <Botao variante="secundario" onClick={() => setPasso(passo - 1)} className="px-4">
+          {(passo > primeiro || onVoltar) && (
+            <Botao
+              variante="secundario"
+              onClick={() => (passo > primeiro ? setPasso(passo - 1) : onVoltar?.())}
+              className="px-4"
+            >
               <ArrowLeft className="h-5 w-5" />
               <span className="sr-only sm:not-sr-only">Voltar</span>
             </Botao>
@@ -864,16 +877,18 @@ export function CadastroEquipe() {
   );
 }
 
-function Linha({ rotulo, valor, onEditar }: { rotulo: string; valor: string; onEditar: () => void }) {
+function Linha({ rotulo, valor, onEditar }: { rotulo: string; valor: string; onEditar?: () => void }) {
   return (
     <div className="flex items-start justify-between gap-3">
       <div className="min-w-0">
         <p className="text-xs font-semibold tracking-wide text-ink/50 uppercase">{rotulo}</p>
         <p className="mt-0.5 font-medium break-words">{valor}</p>
       </div>
-      <button onClick={onEditar} className="shrink-0 text-sm font-semibold text-largada">
-        Alterar
-      </button>
+      {onEditar && (
+        <button onClick={onEditar} className="shrink-0 text-sm font-semibold text-largada">
+          Alterar
+        </button>
+      )}
     </div>
   );
 }
@@ -898,16 +913,23 @@ function EscolhaSexo({ valor, onChange }: { valor: string; onChange: (v: string)
 }
 
 function CabecalhoGrupo() {
+  const { grupo, Logo, corCabecalho, onVoltar } = useEvento();
   return (
-    <header className="bg-gradient-to-b from-green-900 to-green-800 text-white">
+    <header className={`${corCabecalho} text-white`}>
       <div className="mx-auto flex max-w-2xl items-center gap-4 px-4 py-5">
-        <LogoGrupo className="h-14 w-14 shrink-0 rounded-full ring-2 ring-white/30" />
+        <Logo className="h-14 w-14 shrink-0" />
         <div className="min-w-0 flex-1">
-          <p className="font-display text-xl leading-tight font-extrabold">{GRUPO.nome}</p>
-          <p className="flex items-center gap-1 text-sm text-white/75">
-            <Users className="h-3.5 w-3.5" /> Inscrição de equipes · {GRUPO.cidade}
+          <p className="font-display text-xl leading-tight font-extrabold">{grupo.nome}</p>
+          <p className="text-sm text-white/75">{grupo.cidade}</p>
+          <p className="mt-0.5 flex items-center gap-1 text-xs font-semibold text-white/60 uppercase">
+            <Users className="h-3.5 w-3.5" /> Inscrição de equipes
           </p>
         </div>
+        {onVoltar && (
+          <button onClick={onVoltar} className="shrink-0 rounded-full bg-white/15 px-3 py-2 text-xs font-semibold whitespace-nowrap">
+            Ver evento
+          </button>
+        )}
         <Link href="/" className="hidden items-center gap-1.5 text-xs text-white/70 sm:flex" title="Feito com Partimo">
           <Simbolo className="h-6 w-6" /> partimo
         </Link>
@@ -929,7 +951,7 @@ function TelaMembro({
   onSalvar,
 }: {
   membro: Membro;
-  prova: (typeof PROVAS)[number];
+  prova: Prova;
   equipe: string;
   responsavel: string;
   onVoltar: () => void;
@@ -938,6 +960,7 @@ function TelaMembro({
   const [etapa, setEtapa] = useState<"email" | "codigo" | "dados" | "termo" | "pronto">(
     membro.status === "dados" ? "termo" : "email",
   );
+  const { grupo, Logo } = useEvento();
   const [codigo, setCodigo] = useState("");
   const [erroCodigo, setErroCodigo] = useState("");
   const [cpf, setCpf] = useState(membro.cpf ?? "");
@@ -982,13 +1005,13 @@ function TelaMembro({
             <p className="text-sm font-semibold text-ink/50">Caixa de entrada de {membro.email}</p>
             <article className="mt-3 overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-ink/5">
               <div className="border-b border-ink/10 px-5 py-4">
-                <p className="text-sm text-ink/60">De: {GRUPO.nome} via Partimo</p>
+                <p className="text-sm text-ink/60">De: {grupo.nome} via Partimo</p>
                 <p className="mt-1 font-semibold">
                   {primeiroNome}, complete sua inscrição na equipe {equipe}
                 </p>
               </div>
               <div className="space-y-4 px-5 py-6">
-                <LogoGrupo className="h-12 w-12" />
+                <Logo className="h-12 w-12" />
                 <p>Olá, {primeiroNome}!</p>
                 <p>
                   <strong>{responsavel}</strong> inscreveu você na equipe <strong>{equipe}</strong> para o{" "}
@@ -1009,7 +1032,7 @@ function TelaMembro({
 
         {etapa === "codigo" && (
           <section className="mx-auto max-w-sm pt-6 text-center">
-            <LogoGrupo className="mx-auto h-16 w-16" />
+            <Logo className="mx-auto h-16 w-16" />
             <h1 className="mt-5 font-display text-3xl font-extrabold">Digite o código</h1>
             <p className="mt-2 text-ink/70">São os 6 números que chegaram no seu e-mail.</p>
             <input

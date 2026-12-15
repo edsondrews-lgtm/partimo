@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CadastroEquipe } from "./CadastroEquipe";
+import { DemoTrilheiros } from "./Demo";
 
 export const metadata: Metadata = {
   title: "Trilheiros do Oeste · Inscrição de equipe · Partimo",
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function Pagina() {
-  return <CadastroEquipe />;
+  return <DemoTrilheiros />;
 }
