@@ -28,6 +28,7 @@ import {
   Users,
   Zap,
 } from "lucide-react";
+import Link from "next/link";
 import type { ComponentType, ReactNode, SVGProps } from "react";
 import { Logo, Simbolo } from "@/components/Logo";
 import { SlugTicker } from "@/components/SlugTicker";
@@ -238,12 +239,12 @@ function Hero() {
               Quero levar meu evento
               <ArrowRight className="h-5 w-5 transition group-hover:translate-x-1" />
             </a>
-            <a
-              href="#recursos"
+            <Link
+              href="/app/trilheiros-do-oeste"
               className="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 px-6 py-4 font-semibold text-areia transition hover:bg-white/5"
             >
-              Ver tudo que ela faz
-            </a>
+              Testar a inscrição de equipe
+            </Link>
           </div>
 
           <div className="mt-10 flex flex-wrap gap-2">
