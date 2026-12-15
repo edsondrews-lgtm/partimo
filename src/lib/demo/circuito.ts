@@ -66,9 +66,9 @@ function semente(s: number) {
 /** tempo de referência de cada prova, em segundos */
 const BASE = [540, 1260, 780, 420, 960, 1140, 840, 1320, 1020, 300];
 /** quanto menor, mais forte a equipe (fator sobre o tempo base) */
-const FORCA = [0.935, 0.95, 0.965, 0.98, 0.99, 1.0, 1.02, 1.04, 1.07, 1.1];
+const FORCA = [0.97, 0.972, 0.974, 0.976, 1.0, 1.01, 1.025, 1.04, 1.07, 1.1];
 
-const rnd = semente(2027);
+const rnd = semente(8422);
 
 /** tempos[equipe][prova] em segundos */
 export const TEMPOS: number[][] = EQUIPES.map((_, e) =>

@@ -551,8 +551,9 @@ export function Resultados() {
 
   // destaques
   const disputa = RESULTADOS.map((l, p) => ({ p, gap: l[1].tempo - l[0].tempo })).sort((a, b) => a.gap - b.gap)[0];
-  const bronze = GERAL[2];
-  const quarto = GERAL[3];
+  const [campea, vice, , quarto] = GERAL;
+  const maisVitorias = [...GERAL].sort((a, b) => b.vitorias - a.vitorias || a.posicao - b.posicao)[0];
+  const vitoriasTop4 = GERAL.slice(0, 4).reduce((s, g) => s + g.vitorias, 0);
 
   return (
     <div className={`${anton.variable} min-h-screen bg-[#0a0a0a] text-[#F5F3EE]`}>
@@ -604,31 +605,35 @@ export function Resultados() {
             <Podio abrir={abrirEquipe} />
           </div>
           <p className="mt-6 text-sm text-white/60">
-            A <strong className="text-white">100 Rumo</strong> venceu {GERAL[0].vitorias} das 10 provas e é a campeã da{" "}
-            {EVENTO.nome}.
+            Quatro equipes brigaram pelo título. A <strong className="text-white">100 Rumo</strong> venceu{" "}
+            {campea.vitorias} provas, mas foi a mais regular (pódio em {campea.podios} de 10) e ficou com o título por{" "}
+            {campea.pontos - vice.pontos} pontos.
           </p>
         </div>
       </section>
 
       {/* destaques */}
       <section className="mx-auto grid max-w-6xl gap-3 px-4 sm:grid-cols-3">
-        <button onClick={() => abrirEquipe(GERAL[0].equipe)} className="rounded-2xl border border-white/10 bg-[#141414] p-5 text-left">
-          <p className="text-xs font-bold tracking-wider uppercase" style={{ color: COR }}>Mais vitórias</p>
-          <p className={`${T} mt-1 text-3xl`}>{EQUIPES[GERAL[0].equipe].nome}</p>
-          <p className="text-sm text-white/60">{GERAL[0].vitorias} provas vencidas e pódio em {GERAL[0].podios} de 10</p>
+        <button onClick={() => abrirEquipe(campea.equipe)} className="rounded-2xl border border-white/10 bg-[#141414] p-5 text-left">
+          <p className="text-xs font-bold tracking-wider uppercase" style={{ color: COR }}>Título apertado</p>
+          <p className={`${T} mt-1 text-3xl`}>
+            {campea.pontos} × {vice.pontos}
+          </p>
+          <p className="text-sm text-white/60">
+            {EQUIPES[campea.equipe].nome} campeã por {campea.pontos - vice.pontos} pontos. Do 1º ao 4º, só{" "}
+            {campea.pontos - quarto.pontos} pontos de diferença
+          </p>
         </button>
         <button onClick={() => abrirProva(disputa.p)} className="rounded-2xl border border-white/10 bg-[#141414] p-5 text-left">
           <p className="text-xs font-bold tracking-wider uppercase" style={{ color: COR }}>Prova mais disputada</p>
           <p className={`${T} mt-1 text-3xl`}>{PROVAS[disputa.p].nome}</p>
           <p className="text-sm text-white/60">1º e 2º separados por só {disputa.gap} segundos</p>
         </button>
-        <button onClick={() => abrirEquipe(bronze.equipe)} className="rounded-2xl border border-white/10 bg-[#141414] p-5 text-left">
-          <p className="text-xs font-bold tracking-wider uppercase" style={{ color: COR }}>Briga pelo bronze</p>
-          <p className={`${T} mt-1 text-3xl`}>
-            {bronze.pontos} × {quarto.pontos}
-          </p>
+        <button onClick={() => abrirEquipe(maisVitorias.equipe)} className="rounded-2xl border border-white/10 bg-[#141414] p-5 text-left">
+          <p className="text-xs font-bold tracking-wider uppercase" style={{ color: COR }}>Mais vitórias</p>
+          <p className={`${T} mt-1 text-3xl`}>{EQUIPES[maisVitorias.equipe].nome}</p>
           <p className="text-sm text-white/60">
-            {EQUIPES[bronze.equipe].nome} ficou com o 3º lugar por {bronze.pontos - quarto.pontos} pontos sobre {EQUIPES[quarto.equipe].nome}
+            {maisVitorias.vitorias} provas vencidas e {maisVitorias.posicao}º no geral. As 4 primeiras dividiram {vitoriasTop4} das 10 vitórias
           </p>
         </button>
       </section>
