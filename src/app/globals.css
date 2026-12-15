@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+/* Paleta Partimo
+   ink      #0E1220  noite antes da largada (fundo escuro)
+   asfalto  #1A2036  superfícies escuras
+   largada  #FF5B2E  laranja da largada (ação principal, corrida de rua)
+   trilha   #C8F25A  verde-limão (trilhas, confirmações)
+   obstaculo #8B6CFF violeta (OCR)
+   areia    #F6F1E9  fundo claro quente
+*/
+@theme {
+  --color-ink: #0e1220;
+  --color-asfalto: #1a2036;
+  --color-asfalto-2: #252c46;
+  --color-largada: #ff5b2e;
+  --color-largada-escuro: #e0441a;
+  --color-trilha: #c8f25a;
+  --color-obstaculo: #8b6cff;
+  --color-areia: #f6f1e9;
+  --color-areia-2: #ece4d6;
+  --color-nevoa: #9aa3bf;
+
+  --font-sans: var(--font-corpo);
+  --font-display: var(--font-titulo);
+
+  --animate-marquee: marquee 32s linear infinite;
+  --animate-flutua: flutua 6s ease-in-out infinite;
+  --animate-pulsa: pulsa 2.4s ease-in-out infinite;
+  --animate-rota: rota 3.5s ease-in-out infinite;
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes flutua {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  @keyframes pulsa {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.55; transform: scale(0.85); }
+  }
+  @keyframes rota {
+    from { stroke-dashoffset: 240; }
+    to { stroke-dashoffset: 0; }
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+body {
+  background: var(--color-areia);
+  color: var(--color-ink);
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: var(--color-trilha);
+  color: var(--color-ink);
+}
+
+/* Faixa de largada (quadriculado) */
+.quadriculado {
+  background-image:
+    linear-gradient(45deg, currentColor 25%, transparent 25%),
+    linear-gradient(-45deg, currentColor 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, currentColor 75%),
+    linear-gradient(-45deg, transparent 75%, currentColor 75%);
+  background-size: 12px 12px;
+  background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+}
+
+/* Grão sutil no fundo escuro */
+.grao {
+  background-image: radial-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
