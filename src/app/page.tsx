@@ -546,6 +546,12 @@ function Cronometro() {
               </li>
             ))}
           </ul>
+          <Link
+            href="/app/resultados"
+            className="mt-8 inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3.5 font-semibold text-areia transition hover:bg-asfalto"
+          >
+            Ver exemplo de resultados com mapa <ArrowRight className="h-5 w-5" />
+          </Link>
         </div>
 
         <div className="rounded-[2rem] bg-ink p-5 text-areia shadow-2xl sm:p-7">

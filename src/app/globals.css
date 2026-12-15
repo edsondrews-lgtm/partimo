@@ -86,3 +86,7 @@ body {
     animation-iteration-count: 1 !important;
   }
 }
+
+@keyframes desenhar {
+  to { stroke-dashoffset: 0; }
+}
