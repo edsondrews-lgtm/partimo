@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-const SLUGS = ["sem-rumo", "trilha-da-serra", "corrida-da-cidade", "ocr-raiz", "noturna-10k"];
+const SLUGS = ["100rumo", "trilha-da-serra", "corrida-da-cidade", "ocr-raiz", "noturna-10k"];
 
 /** Mostra endereços de exemplo sendo "digitados": partimo.com.br/<grupo> */
 export function SlugTicker() {

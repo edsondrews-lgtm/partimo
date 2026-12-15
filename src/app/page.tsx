@@ -102,7 +102,7 @@ function Celular() {
         <div className="overflow-hidden rounded-[2.1rem] bg-areia text-ink">
           {/* barra de endereço */}
           <div className="flex items-center justify-center gap-1.5 bg-ink px-4 pt-3 pb-2 text-[11px] text-nevoa">
-            <Lock className="h-3 w-3" /> partimo.com.br/<span className="text-trilha">sem-rumo</span>
+            <Lock className="h-3 w-3" /> partimo.com.br/<span className="text-trilha">100rumo</span>
           </div>
           {/* capa do evento */}
           <div className="relative h-32 overflow-hidden bg-gradient-to-br from-obstaculo via-largada to-[#ffb13d]">
@@ -120,7 +120,7 @@ function Celular() {
               OCR · 13 DEZ
             </span>
             <div className="absolute bottom-3 left-3 text-white">
-              <p className="font-display text-lg leading-tight font-extrabold">Desafio Sem Rumo</p>
+              <p className="font-display text-lg leading-tight font-extrabold">Desafio OCR 100 Rumo</p>
               <p className="text-[11px] opacity-90">Bom Jesus do Oeste · SC</p>
             </div>
           </div>
@@ -360,7 +360,7 @@ function Recursos() {
       <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Cartao icone={Globe} titulo="Uma página para cada grupo" destaque="ink" className="lg:col-span-2">
           <p>
-            Cada organizador tem o seu endereço, como <strong className="text-trilha">partimo.com.br/sem-rumo</strong>,
+            Cada organizador tem o seu endereço, como <strong className="text-trilha">partimo.com.br/100rumo</strong>,
             com a cara do evento: capa, regulamento, modalidades, preços do lote atual e loja. Vários eventos, vários
             organizadores, uma plataforma.
           </p>
@@ -551,7 +551,7 @@ function Cronometro() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs font-semibold tracking-widest text-nevoa uppercase">Resultados · Individual F</p>
-              <p className="mt-1 font-display text-xl font-bold">Desafio Sem Rumo</p>
+              <p className="mt-1 font-display text-xl font-bold">Desafio OCR 100 Rumo</p>
             </div>
             <span className="flex items-center gap-1.5 rounded-full bg-largada/15 px-3 py-1 text-xs font-semibold text-largada">
               <span className="h-2 w-2 animate-pulsa rounded-full bg-largada" /> ao vivo
