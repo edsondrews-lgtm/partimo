@@ -240,7 +240,7 @@ function Hero() {
               <ArrowRight className="h-5 w-5 transition group-hover:translate-x-1" />
             </a>
             <Link
-              href="/app/trilheiros-do-oeste"
+              href="/trilheiros-do-oeste"
               className="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 px-6 py-4 font-semibold text-areia transition hover:bg-white/5"
             >
               Testar a inscrição de equipe
