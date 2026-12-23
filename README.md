@@ -41,3 +41,21 @@ Fontes: Bricolage Grotesque (títulos) e Inter (texto).
 
 Nunca faça commit de `.env.local`. Os valores ficam só na Vercel (Settings → Environment Variables) e no seu computador.
 O modelo com os nomes das variáveis está em `.env.example`.
+
+## Cronometragem por câmera (`/app/cronometro`)
+
+Celulares na chegada leem o QR do número de peito e o painel mostra posição e tempo ao vivo.
+Os arquivos ficam em `public/cronometro/` (página estática, sem React):
+
+- `index.html`: painel (`#painel`), câmera (`#camera`) e guia (`#guia`)
+- `chegada.js`: calcula o instante em que cada número cruza a linha
+- `leitor.js`: leitor de QR (ZXing), gerado no repositório `corrida`
+- `banco.js`: login, código da corrida e ligação com o Supabase
+
+Para ligar:
+
+1. Rode `supabase/cronometro.sql` no SQL Editor do Supabase.
+2. Em Authentication, crie o usuário do organizador e desative o cadastro de novos usuários.
+3. Preencha `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` na Vercel e publique de novo.
+
+O painel pede login. Os celulares entram pelo QR, que leva um código secreto; trocar o código no painel derruba os QRs antigos.

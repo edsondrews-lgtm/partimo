@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Cronometragem por câmera · Partimo</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#0e1220;--asfalto:#1a2036;--asfalto2:#252c46;--largada:#ff5b2e;--trilha:#c8f25a;--obst:#8b6cff;--areia:#f6f1e9;--areia2:#ece4d6;--nevoa:#9aa3bf;--bg:#f6f1e9;--sub:#5a6078;--linha:#ddd3c2;--campo:#ece4d6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.n,.relogio{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
+h2{font-size:32px}.sub{color:var(--sub);margin:4px 0 0}
+.faixa{padding:32px max(5vw,16px)}.dentro{max-width:1240px;margin:auto}
+button,.bt{font:600 16px/1.2 Inter,system-ui,sans-serif;min-height:46px;padding:10px 20px;border-radius:99px;border:1.5px solid #0e122040;background:transparent;color:inherit;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button.forte{background:var(--largada);border-color:var(--largada);color:#fff;font-weight:700}
+.escuro{background:var(--ink);color:var(--areia)}.escuro button,.escuro .bt,.pista button,.pista .bt{border-color:#ffffff40}.escuro .sub{color:var(--nevoa)}
+button:disabled{opacity:.45;cursor:default}
+input,select{font:16px Inter,system-ui,sans-serif;min-height:44px;padding:8px 12px;border:1.5px solid var(--linha);border-radius:14px;background:#fff;color:var(--ink);width:100%}
+:focus-visible{outline:3px solid var(--obst);outline-offset:2px}
+.acoes{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+[hidden]{display:none!important}
+dialog{border:0;border-radius:24px;padding:24px;max-width:420px;width:calc(100% - 32px);background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000a}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.pista{color:var(--areia);background:radial-gradient(#ffffff10 1px,transparent 1px) 0 0/18px 18px,radial-gradient(60% 90% at 100% 0,#ff5b2e4d,transparent 70%),radial-gradient(50% 80% at 0 100%,#8b6cff40,transparent 70%),var(--ink)}
+.pista h1{font-size:clamp(32px,5vw,48px)}
+.topo{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.logo{display:inline-flex;align-items:center;gap:10px;font:800 26px/1 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.03em}.logo svg{width:36px;height:36px}.logo i{color:var(--largada);font-style:normal}
+.pill{display:inline-flex;align-items:center;gap:9px;padding:7px 14px;border-radius:99px;border:1px solid #ffffff24;background:var(--asfalto);font-size:14px;color:#d5d9e6}.pill::before{content:"";width:9px;height:9px;border-radius:9px;background:var(--nevoa);flex:none}.pill.sim::before{background:var(--trilha)}.pill.falta::before{background:var(--largada)}
+.relogio{font-size:clamp(68px,16vw,196px);font-variant-numeric:tabular-nums;margin:14px 0 22px;line-height:.95}
+.cams{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:26px}.cams:empty{display:none}
+.cam{background:var(--asfalto);border:1px solid #ffffff24;border-radius:20px;padding:16px}.cam.vaga{border-style:dashed;background:none}.cam p{margin:8px 0 0;font-size:15px;color:var(--nevoa)}.cam.pronta{border-color:var(--trilha)}.cam.ruim{border-color:var(--largada)}
+.cam strong{font:800 19px/1.2 "Bricolage Grotesque",system-ui,sans-serif}.cam ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:5px;font-size:15px}
+.cam li{display:grid;grid-template-columns:20px minmax(0,1fr)}.cam li::before{content:"✓";color:var(--trilha);font-weight:700}.cam li.nao::before{content:"!";color:#ff8a66;padding-left:4px}.cam li.nao{color:#ffc3b0}
+.pista .corrida{margin-top:36px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.pista button.forte{font-size:20px;min-height:60px;padding:12px 34px;box-shadow:0 12px 34px #ff5b2e59}
+</style>
+
+<main id="escolha" class="pista faixa" style="min-height:100vh" hidden><div class="dentro">
+  <span class="logo"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><defs><linearGradient id="rotaE" x1="14" y1="44" x2="36" y2="8" gradientUnits="userSpaceOnUse"><stop stop-color="#FF5B2E"/><stop offset=".55" stop-color="#FF8A3D"/><stop offset="1" stop-color="#C8F25A"/></linearGradient></defs><rect width="48" height="48" rx="14" fill="#1a2036"/><path d="M15 39V15.5a3.5 3.5 0 0 1 3.5-3.5H26a9.5 9.5 0 0 1 0 19h-4" stroke="url(#rotaE)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21.5" cy="31" r="3.6" fill="#C8F25A"/><path d="M11 39h8" stroke="#F6F1E9" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="2 2.4"/></svg><span>partimo<i>.</i></span></span>
+  <h1 style="margin-top:40px">Cronometragem por câmera</h1>
+  <p>Este aparelho vai ser usado para quê?</p>
+  <div class="acoes"><a class="bt" href="#painel">Painel da corrida</a><a class="bt" href="#camera">Câmera da chegada</a><a class="bt" href="#guia">Guia de montagem</a></div>
+</div></main>
+
+<main id="painel" hidden>
+<section class="pista faixa"><div class="dentro">
+  <div class="topo"><span class="logo"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><defs><linearGradient id="rotaP" x1="14" y1="44" x2="36" y2="8" gradientUnits="userSpaceOnUse"><stop stop-color="#FF5B2E"/><stop offset=".55" stop-color="#FF8A3D"/><stop offset="1" stop-color="#C8F25A"/></linearGradient></defs><rect width="48" height="48" rx="14" fill="#1a2036"/><path d="M15 39V15.5a3.5 3.5 0 0 1 3.5-3.5H26a9.5 9.5 0 0 1 0 19h-4" stroke="url(#rotaP)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21.5" cy="31" r="3.6" fill="#C8F25A"/><path d="M11 39h8" stroke="#F6F1E9" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="2 2.4"/></svg><span>partimo<i>.</i></span></span><div class="acoes"><a class="bt" href="#guia">Guia de montagem</a><button id="bNova">Nova corrida</button><button id="bSair" hidden>Sair</button></div></div>
+  <div class="corrida"><h1 id="pNome">Carregando…</h1><div id="pEstado" class="pill" role="status">Conectando</div></div>
+  <div class="relogio" id="pRelogio">00:00.0</div>
+  <div class="acoes"><button class="forte" id="bLargar" disabled>Dar a largada</button><button id="bEncerrar" hidden>Encerrar corrida</button><button id="bReabrir" hidden>Reabrir</button><button id="bConectar">Conectar celular</button><span id="pCameras" class="pill"></span></div>
+  <div id="cams" class="cams"></div>
+</div></section>
+
+<style>
+.duas{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:40px}
+@media(max-width:860px){.duas{grid-template-columns:minmax(0,1fr)}}
+.cheg{list-style:none;margin:16px 0;padding:0;display:grid;gap:8px}
+.cheg li{display:grid;grid-template-columns:44px 74px minmax(0,1fr) auto 44px;gap:10px;align-items:center;padding:10px 8px 10px 14px;background:#fff;border:1px solid var(--linha);border-radius:18px}
+.cheg li:first-child{background:var(--trilha);border-color:var(--trilha)}.cheg li:first-child small{color:#3c4a12}
+.cheg .n{font-size:24px;background:var(--ink);color:var(--areia);text-align:center;border-radius:12px;padding:6px 2px}
+.cheg .tempo{font:600 22px "Bricolage Grotesque",system-ui,sans-serif;font-variant-numeric:tabular-nums;text-align:right}
+.cheg .pos{font-size:28px;background:none;color:inherit}.cheg small{display:block;color:var(--sub);font-size:14px}.cheg li .alerta,.cheg li:first-child .alerta{color:#a3300d;font-weight:600}
+.cheg button{padding:0;border:0;font-size:22px;width:44px}
+@media(max-width:520px){.cheg li{grid-template-columns:40px 54px minmax(0,1fr) 40px}.cheg .tempo{text-align:left;grid-column:3;grid-row:1}.cheg li>span:nth-child(3){grid-column:3;grid-row:2}.cheg button{grid-column:4;grid-row:1}.cheg .tempo small{display:inline;margin-left:8px}}
+.vazio{background:var(--campo);padding:22px;border-radius:20px;margin:16px 0}
+.passos{padding-left:20px}.passos li{margin:8px 0}
+</style>
+<section class="faixa"><div class="dentro duas">
+  <div>
+    <h2>Chegadas</h2><p class="sub" id="pResumo"></p>
+    <ol class="cheg" id="lista" hidden></ol>
+    <p class="vazio" id="vazio">Ninguém chegou ainda. Assim que a câmera ler um número cruzando a linha, ele aparece aqui.</p>
+    <div class="acoes"><button id="bCsv">Baixar resultado (CSV)</button><button id="bCopiar">Copiar resultado</button></div>
+    <div id="fora"></div>
+  </div>
+  <div>
+    <h2>Marcar na mão</h2><p class="sub">Se a câmera perder alguém, digite o número na hora em que a pessoa cruzar.</p>
+    <form id="fMao" class="acoes" style="margin-top:12px"><input id="iMao" inputmode="numeric" aria-label="Número do atleta" placeholder="Número" style="width:120px"><button>Chegou agora</button></form>
+    <label for="iMin" style="display:block;margin-top:20px">Ignorar leituras nos primeiros segundos</label><input id="iMin" type="number" min="0" max="7200" style="width:120px"><p class="sub">Importante quando a largada e a chegada são na mesma linha.</p>
+    <h2 style="margin-top:32px">Câmera da chegada</h2>
+    <ol class="passos"><li>Toque em <b>Conectar celular</b>, no topo, e leia o QR da posição com o celular. Não precisa de login.</li><li>Prenda o celular no pedestal, uns 3 metros depois da linha, virado para quem chega.</li><li>Calibre com alguém parado em cima da linha segurando um número.</li></ol>
+    <div class="acoes"><button id="bLink">Copiar link da câmera</button><a class="bt" href="#guia">Ver o guia completo</a></div>
+  </div>
+</div></section>
+
+<style>
+.atl{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px;margin-top:20px}
+.peito{background:#fff;color:#111;border-radius:22px;padding:16px;text-align:center}
+.peito .n{font-size:58px}.peito svg{width:100%;height:auto;display:block;margin:4px 0 10px}
+.peito input{background:#fff;color:#111;border-color:#ccc}
+.peito button.ver{border:0;padding:0;width:100%;display:block;min-height:0}
+#tela{position:fixed;inset:0;background:#fff;color:#111;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px}
+#tela .n{font-size:15vh}#tela svg{width:min(92vw,68vh);height:auto}
+</style>
+<section class="faixa escuro"><div class="dentro">
+  <h2>Números de peito</h2><p class="sub">Imprima em A4, sem reduzir. Para um teste rápido, toque no QR para abrir em tela cheia.</p>
+  <div class="acoes" style="margin-top:14px"><label for="iQtd">Quantidade</label><input id="iQtd" type="number" min="1" max="300" style="width:100px"><button id="bPdf">Baixar PDF para imprimir</button><span id="pdfMsg" role="status"></span></div>
+  <div class="atl" id="atl"></div>
+</div></section>
+</main>
+
+<style>
+#camera{background:var(--ink);color:var(--areia);min-height:100vh;display:flex;flex-direction:column}
+.visor{position:relative;flex:1;min-height:60vh;overflow:hidden;background:#000}
+.visor video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.visor canvas{position:absolute;inset:0;width:100%;height:100%}
+.cab{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 16px}
+.cab .relogio{font-size:36px;margin:0}
+.pe{padding:12px 16px 20px;display:grid;gap:10px}
+#camera button.forte{width:100%}
+#tLista{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}#tLista li{background:var(--asfalto);border-radius:14px;padding:10px 14px;font-size:15px}#tLista b{display:block;font-size:17px}#tLista .sim b{color:var(--trilha)}#tLista .nao b{color:#ff8a66}#bTeste[aria-pressed=true]{background:var(--trilha);color:var(--ink)}
+#aviso{position:absolute;left:0;right:0;bottom:0;padding:14px 16px;background:#000b;font-weight:600}
+#ultimo{position:absolute;top:10px;left:10px;right:10px;border-radius:18px;background:var(--trilha);color:var(--ink);padding:10px 16px;font:700 30px "Bricolage Grotesque",system-ui,sans-serif}
+</style>
+<main id="camera" class="escuro" hidden>
+  <div class="cab"><div><strong id="cNome">Conectando…</strong><div id="cEstado" style="font-size:14px"></div></div><div class="relogio" id="cRelogio">00:00.0</div></div>
+  <div class="visor"><video id="video" playsinline muted autoplay></video><canvas id="marca"></canvas><div id="ultimo" hidden></div><div id="aviso" role="status">Toque em Ligar câmera.</div></div>
+  <div class="pe">
+    <label for="cPos">Posição deste celular</label><select id="cPos" style="color:#0e1220"><option value="">Escolha a posição</option><option>Central</option><option>Lateral esquerda</option><option>Lateral direita</option></select>
+    <button class="forte" id="bLigar">Ligar câmera</button><a class="bt" id="cGuia" href="#guia">Como posicionar e calibrar</a>
+    <div class="acoes" id="cAcoes" hidden><button id="bCalibrar">Calibrar linha</button><button id="bSemLinha">Tirar linha</button><button id="bTeste" aria-pressed="false">Testar leitura</button><label id="lZoom" hidden>Zoom <input type="range" id="zoom" style="width:140px;padding:0"></label></div>
+    <div id="cInfo" style="font-size:14px"></div>
+    <section id="cTeste" hidden><h2 style="font-size:24px"><span id="tQtd">0</span> passadas lidas</h2><p class="sub">Conte quantas vezes você passou e compare. Pode repetir o mesmo número. Nada disso vai para o resultado.</p><ol id="tLista"></ol></section>
+  </div>
+</main>
+
+<style>
+#guia h1{font-size:clamp(34px,5vw,50px)}#guia h3{font:800 20px/1.2 "Bricolage Grotesque",system-ui,sans-serif;margin:0 0 4px}
+#guia p{max-width:62ch}
+.par{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px;align-items:center}
+@media(max-width:860px){.par{grid-template-columns:minmax(0,1fr);gap:28px}}
+.des{width:100%;max-width:520px;height:auto;display:block;margin:auto}
+.des text{font:600 13px Inter,system-ui,sans-serif;fill:currentColor}.des .m{font-weight:400;font-size:12px;opacity:.8}
+.papel{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:18px}.papel li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:12px}.papel li::before{content:"";width:16px;height:16px;border-radius:5px;margin-top:4px;background:var(--c)}
+.papel p{margin:0;color:var(--nevoa)}
+.cart{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:20px}.cart>div{background:#fff;border:1px solid var(--linha);border-radius:20px;padding:18px}.cart p{margin:0;color:var(--sub)}
+.nav{display:flex;gap:10px;overflow-x:auto;margin-top:24px}.nav button{flex:none}
+.barra{display:grid;grid-template-columns:62px minmax(0,1fr) 62px;gap:12px;align-items:center;margin:10px 0}.barra i{display:block;height:24px;border-radius:99px;background:var(--obst)}.barra b{font-variant-numeric:tabular-nums}.barra.bom i{background:var(--largada)}
+#guia ol.passos li{margin:12px 0}
+#gDist{width:100%;padding:0;accent-color:var(--largada);background:none;border:0}
+</style>
+<main id="guia" hidden>
+<section class="pista faixa"><div class="dentro">
+  <div class="topo"><span class="logo"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><defs><linearGradient id="rotaG" x1="14" y1="44" x2="36" y2="8" gradientUnits="userSpaceOnUse"><stop stop-color="#FF5B2E"/><stop offset=".55" stop-color="#FF8A3D"/><stop offset="1" stop-color="#C8F25A"/></linearGradient></defs><rect width="48" height="48" rx="14" fill="#1a2036"/><path d="M15 39V15.5a3.5 3.5 0 0 1 3.5-3.5H26a9.5 9.5 0 0 1 0 19h-4" stroke="url(#rotaG)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21.5" cy="31" r="3.6" fill="#C8F25A"/><path d="M11 39h8" stroke="#F6F1E9" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="2 2.4"/></svg><span>partimo<i>.</i></span></span><div class="acoes"><a class="bt" href="#painel">Painel</a><a class="bt" href="#camera">Câmera</a></div></div>
+  <div class="par" style="margin-top:36px"><div>
+    <h1>Como montar a chegada</h1>
+    <p>Três celulares leem os números e um filma a linha. Todos os que leem ficam <b>3 metros depois da linha</b>, virados para quem chega.</p>
+    <ul class="papel">
+      <li style="--c:#ff5b2e"><div><h3>Central, no alto</h3><p>Presa no pórtico, no meio do corredor. É a que dá o melhor tempo e a que menos sofre com um atleta tapando o outro.</p></div></li>
+      <li style="--c:#8b6cff"><div><h3>Duas laterais</h3><p>Uma de cada lado, em pedestal. Pegam quem a central perdeu por braço na frente, corpo virado ou gente emparelhada.</p></div></li>
+      <li style="--c:#c8f25a"><div><h3>Filmagem</h3><p>Fica ao lado, bem alinhada com a linha, e grava a corrida toda no app de câmera normal. Não usa este sistema: serve para decidir disputa.</p></div></li>
+    </ul>
+    <p style="margin-top:20px">Só tem um celular? Use a posição central.</p>
+  </div>
+  <svg class="des" viewBox="0 0 360 440" role="img" aria-label="Chegada vista de cima: atletas descem por um corredor de 2 a 2,5 metros, cruzam a linha, e três câmeras ficam 3 metros depois, viradas para eles. A filmagem fica ao lado da linha.">
+    <text x="180" y="16" text-anchor="middle">Vista de cima</text>
+    <rect x="110" y="34" width="140" height="300" fill="#1a2036"/>
+    <path d="M180 346L112 40H248Z" fill="#ff5b2e" opacity=".22"/><path d="M84 346L112 40L248 100Z" fill="#8b6cff" opacity=".22"/><path d="M276 346L248 40L112 100Z" fill="#8b6cff" opacity=".22"/>
+    <path d="M110 34V334M250 34V334" stroke="#9aa3bf" stroke-width="3"/>
+    <path d="M110 34h140" stroke="none"/>
+    <g fill="#f6f1e9"><circle cx="150" cy="66" r="11"/><circle cx="208" cy="88" r="11"/></g>
+    <path d="M150 84v26m-5-6l5 6l5-6M208 106v26m-5-6l5 6l5-6" stroke="#f6f1e9" stroke-width="2" fill="none"/>
+    <path d="M110 170H250" stroke="#f6f1e9" stroke-width="10"/><path d="M110 170H250" stroke="#0e1220" stroke-width="10" stroke-dasharray="10 10"/>
+    <text x="4" y="62">Corredor de</text><text x="4" y="79">2 a 2,5 m</text><text x="4" y="166">Linha de</text><text x="4" y="183">chegada</text>
+    <path d="M94 180V334m-4-150l4-5l4 5M90 330l4 5l4-5" stroke="#f6f1e9" stroke-width="1.5" fill="none"/><text x="4" y="262">3 metros</text>
+    <rect x="272" y="158" width="14" height="24" rx="4" fill="#c8f25a"/><path d="M270 170H254" stroke="#c8f25a" stroke-width="2" stroke-dasharray="3 3"/><text x="294" y="167">Filma-</text><text x="294" y="183">gem</text>
+    <rect x="70" y="346" width="28" height="15" rx="4" fill="#8b6cff"/><rect x="166" y="346" width="28" height="15" rx="4" fill="#ff5b2e"/><rect x="262" y="346" width="28" height="15" rx="4" fill="#8b6cff"/>
+    <text x="70" y="384" text-anchor="middle">Lateral</text><text class="m" x="70" y="401" text-anchor="middle">1,5 m de altura</text>
+    <text x="180" y="384" text-anchor="middle">Central</text><text class="m" x="180" y="401" text-anchor="middle">2,5 m de altura</text>
+    <text x="290" y="384" text-anchor="middle">Lateral</text><text class="m" x="290" y="401" text-anchor="middle">1,5 m de altura</text>
+  </svg></div>
+</div></section>
+
+<section class="faixa"><div class="dentro">
+  <div class="par"><svg class="des" viewBox="0 0 360 250" role="img" aria-label="Chegada vista de lado: a câmera central fica a 2,5 metros de altura, inclinada para baixo, apontando para o peito do atleta que está na linha, a 3 metros de distância.">
+    <path d="M284 52L20 98V214L176 214Z" fill="#ff5b2e" opacity=".16"/>
+    <path d="M10 214H350" stroke="#0e1220" stroke-width="3"/><path d="M110 206h16v8h-16z" fill="#0e1220"/><text x="118" y="236" text-anchor="middle">Linha</text>
+    <g stroke="#0e1220" stroke-width="7" stroke-linecap="round" fill="none"><path d="M118 122V164L104 206M118 164L136 200M118 130L100 150M118 130L138 146"/></g><circle cx="120" cy="104" r="12" fill="#0e1220"/><rect x="112" y="126" width="22" height="24" rx="2" fill="#fff" stroke="#ff5b2e" stroke-width="2.5"/>
+    <path d="M288 214V46" stroke="#5a6078" stroke-width="5"/><rect x="270" y="38" width="13" height="26" rx="4" transform="rotate(14 276 51)" fill="#ff5b2e"/>
+    <path d="M270 56L138 134" stroke="#ff5b2e" stroke-width="2" stroke-dasharray="5 5"/>
+    <text x="180" y="20" text-anchor="middle">Vista de lado</text><text x="300" y="130">2,5 m</text><path d="M126 226H280" stroke="#5a6078" stroke-width="0"/><text x="212" y="236" text-anchor="middle">3 metros</text>
+  </svg><div>
+    <h2>Altura e inclinação</h2>
+    <p>Aponte cada celular para o <b>peito de quem está em cima da linha</b>. O número deve aparecer perto do meio da tela, e ainda precisa sobrar pista atrás dele, porque a câmera tem que enxergar o atleta <b>antes</b> de ele cruzar.</p>
+    <p>Prenda firme. Se o celular balançar ou sair do lugar, a linha precisa ser calibrada de novo.</p>
+  </div></div>
+</div></section>
+
+<section class="faixa escuro"><div class="dentro">
+  <h2>Como funciona a calibração</h2>
+  <p>A câmera não enxerga a linha pintada no chão. Ela mede o <b>tamanho do QR na imagem</b>: quanto mais perto o atleta, maior o QR. Calibrar é mostrar para ela qual é esse tamanho quando a pessoa está exatamente na linha.</p>
+  <div class="par" style="margin-top:20px"><div>
+    <svg class="des" viewBox="0 0 360 230" role="img" aria-label="Simulação do que a câmera vê: o QR do atleta cresce até preencher o quadro tracejado, que é o tamanho dele na linha.">
+      <rect x="2" y="2" width="356" height="226" rx="22" fill="#000" stroke="#252c46" stroke-width="3"/>
+      <g id="gAtl"></g><rect id="gQuadro" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="7 6"/>
+      <rect x="14" y="12" width="332" height="32" rx="12" id="gFaixa" fill="#c8f25a"/><text x="28" y="33" id="gMsg" style="font-weight:700"></text>
+    </svg>
+    <label for="gDist" id="gRot" style="display:block;margin-top:16px;font-weight:600"></label>
+    <input type="range" id="gDist" min="0" max="100" value="30"><p class="sub">Arraste para fazer o atleta correr. O quadro tracejado é o tamanho calibrado.</p>
+  </div><ol class="passos">
+    <li>Monte o celular na posição final e toque em <b>Ligar câmera</b>.</li>
+    <li>Uma pessoa fica <b>parada em cima da linha</b>, no meio do corredor, de frente para a câmera, com o número no peito.</li>
+    <li>Confira se aparece um contorno em volta do QR. Só essa pessoa pode estar com número na imagem.</li>
+    <li>Toque em <b>Calibrar linha</b> e espere uns 3 segundos sem ninguém se mexer.</li>
+    <li>Repita em cada celular. A calibração de um não vale para o outro.</li>
+  </ol></div>
+  <h3 style="margin-top:32px">Calibre de novo se</h3>
+  <p>o celular saiu do lugar, você mudou o zoom, ou trocou o tamanho do QR impresso. Todos os números da corrida precisam ter QR do mesmo tamanho.</p>
+</div></section>
+
+<section class="faixa"><div class="dentro">
+  <div class="par" style="align-items:start"><div><h2>Tamanho do QR</h2><p>Até onde a câmera consegue ler, com luz de dia nublado. A leitura precisa começar uns 1,5 m antes da linha: com o celular a 3 metros, isso pede <b>QR de 12 cm ou mais</b>.</p><div id="gBarras"></div><p class="sub">Medido em simulação. Confirme com o seu celular antes da prova.</p></div>
+  <div><h2>Antes da largada</h2><ol class="passos">
+    <li>Painel aberto no computador que vai dar a largada. Não feche: os celulares acertam o relógio por ele.</li>
+    <li>Cada celular na tomada ou em power bank, com o bloqueio automático de tela desligado.</li>
+    <li>Em cada celular, escolha a posição dele. No painel, o cartão de cada um precisa ficar verde: <b>conectado, câmera ligada e linha calibrada</b>.</li>
+    <li>Largada e chegada na mesma linha? Ajuste <b>Ignorar leituras nos primeiros segundos</b> para dar tempo de todos saírem.</li>
+    <li>Peça para alguém cruzar a linha correndo e veja se aparece em Chegadas. Depois toque em <b>Nova corrida</b> para zerar.</li>
+    <li>Número na frente, por cima da roupa, preso com 4 alfinetes.</li>
+  </ol></div></div>
+  <h2 style="margin-top:44px">Se algo aparecer diferente</h2>
+  <div class="cart" id="gProb"></div>
+</div></section>
+</main>
+
+<dialog id="dlg"><h2 id="dTit"></h2><p id="dTxt"></p><input id="dCampo" aria-label="Nome da corrida"><div class="acoes" style="margin-top:16px"><button class="forte" id="dSim"></button><button id="dNao">Cancelar</button></div></dialog>
+<style>
+#conecta{max-width:520px;text-align:center}#conecta .abas{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0}#conecta .abas button[aria-pressed=true]{background:var(--ink);color:var(--areia)}
+#cxQr{background:#fff;border-radius:20px;padding:6px;max-width:300px;margin:auto}#cxQr svg{display:block;width:100%;height:auto}#conecta ol{text-align:left;padding-left:20px}#conecta li{margin:8px 0}
+</style>
+<dialog id="entrar" aria-labelledby="eTit"><h2 id="eTit">Entrar no painel</h2><p class="sub">Acesso da organização da prova.</p>
+<form id="fEntrar" style="display:grid;gap:10px;margin-top:14px"><label for="eMail">E-mail</label><input id="eMail" type="email" autocomplete="username" required><label for="eSenha">Senha</label><input id="eSenha" type="password" autocomplete="current-password" required><button class="forte">Entrar</button><span id="eMsg" role="status"></span></form><p style="margin:14px 0 0"><a href="#guia" style="color:inherit">Ver o guia de montagem</a></p></dialog>
+<div id="semBanco" hidden style="position:fixed;left:16px;right:16px;bottom:16px;z-index:8;background:var(--largada);color:#0e1220;border-radius:18px;padding:16px 20px;font-weight:600">A cronometragem ainda não está ligada ao banco de dados. Só o <a href="#guia" style="color:inherit">guia</a> funciona por enquanto.</div>
+<dialog id="conecta" aria-labelledby="cxTit"><h2 id="cxTit">Conectar celular</h2><div class="abas" id="cxAbas"></div><div id="cxQr"></div>
+<ol><li>Aponte a câmera do celular para o QR e abra o link. Não precisa de login.</li><li>Toque em <b>Ligar câmera</b>.</li></ol>
+<p class="sub">Quem tem este QR consegue registrar chegadas. Mostre só para a equipe.</p>
+<div class="acoes" style="justify-content:center;margin-top:14px"><button id="cxCopia">Copiar link</button><button id="bTrocar" hidden>Trocar código</button><button class="forte" id="cxFecha">Fechar</button></div></dialog>
+<div id="tela" hidden><div class="n"></div><div id="telaQr" style="display:contents"></div><button id="telaX">Fechar</button></div>
+
+<script src="/cronometro/qrcode.js"></script>
+<script src="/cronometro/chegada.js"></script>
+<script src="/app/cronometro/config.js"></script>
+<script src="/cronometro/supabase.js"></script>
+<script src="/cronometro/banco.js"></script>
+<script>
+{
+const POSICOES = { central: 'Central', esquerda: 'Lateral esquerda', direita: 'Lateral direita' };   // #camera-central etc.
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const guarda = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('crono-' + k)); localStorage.setItem('crono-' + k, JSON.stringify(v)); } catch { return null; } };
+const novoId = () => Math.random().toString(36).slice(2, 8);
+let eu = guarda('aparelho'); if (!eu) guarda('aparelho', eu = novoId());
+
+function tempo(ms) {
+  if (ms == null || !isFinite(ms)) return '--';
+  const d = Math.floor(Math.max(0, ms) / 100), h = Math.floor(d / 36000), m = Math.floor(d / 600) % 60, s = Math.floor(d / 10) % 60;
+  return (h ? h + ':' : '') + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0') + '.' + d % 10;
+}
+function perguntar(tit, txt, sim, campo) {
+  return new Promise(ok => {
+    $('dTit').textContent = tit; $('dTxt').textContent = txt; $('dSim').textContent = sim;
+    $('dCampo').hidden = campo == null; $('dCampo').value = campo ?? '';
+    const d = $('dlg'); let r = null;
+    $('dSim').onclick = () => { r = campo == null ? true : ($('dCampo').value.trim() || campo); d.close(); };
+    $('dNao').onclick = () => d.close();
+    d.onclose = () => ok(r); d.showModal();
+  });
+}
+
+let db = null, corrida = null, rid = null, offset = 0, leituras = [], ajustes = {}, cameras = [], soltar = [];
+const ref = p => db.doc(p);
+const agora = () => Date.now() + offset;           // relógio do painel que deu a largada
+const falhou = e => aviso('Não consegui salvar: ' + (e?.message || e?.code || e));
+function aviso(t) { (modo === 'camera' ? $('aviso') : $('pEstado')).textContent = t; }
+
+// ---------- telas ----------
+let modo = '';
+function rota() {
+  const h = location.hash.slice(1).replace(/^camera-(central|esquerda|direita)$/, (_, p) => { $('cPos').value = POSICOES[p]; guarda('pos', POSICOES[p]); return 'camera'; });
+  modo = h === 'camera' || h === 'painel' || h === 'guia' ? h : 'escolha';
+  for (const t of ['escolha', 'painel', 'camera', 'guia']) $(t).hidden = t !== modo;
+  scrollTo(0, 0);
+  if (modo !== 'camera') desligar();
+  if (corrida) desenhar();
+}
+addEventListener('hashchange', rota);
+
+// ---------- dados ----------
+async function conectar() {
+  const lento = setTimeout(() => aviso('Está demorando para conectar. Confira a internet e se você entrou na conta certa.'), 10000);
+  db = await claude.use('db').catch(() => null);
+  if (!db) { clearTimeout(lento); $('pNome').textContent = $('cNome').textContent = 'Sem conexão com os dados'; aviso('Confira a internet e abra de novo.'); return; }
+  ref('config/atual').onSnapshot(s => {
+    if (s.metadata.fromCache && !s.exists) return;
+    clearTimeout(lento);
+    const id = s.exists ? s.data().corrida : null;
+    if (!id) { $('pNome').textContent = 'Nenhuma corrida criada'; $('cNome').textContent = 'Crie a corrida no painel'; aviso('Toque em Nova corrida para começar.'); return; }
+    if (id !== rid) abrir(id);
+  }, falhou);
+  db.collection('cameras').onSnapshot(s => { if (camLida) for (const c of s.docChanges()) recebido[c.doc.id] = Date.now(); camLida = !s.metadata.fromCache || camLida; cameras = s.docs.map(d => ({ id: d.id, ...d.data() })); mostrarCameras(); }, () => {});
+  db.collection('relogio').onSnapshot(s => {
+    for (const c of s.docChanges()) if (c.type !== 'removed') acertar(c.doc.id, c.doc.data());
+  }, () => {});
+  abrirSala();
+  setInterval(enviarFila, 2000);
+}
+// ---------- canal direto entre celular e painel ----------
+// Mostra a chegada na hora. O banco continua sendo o registro oficial, gravado em paralelo.
+let sala = null, diretas = new Map();
+async function abrirSala() {
+  sala = await claude.use('room').catch(() => null); if (!sala) return;
+  sala.on('chegada', m => {
+    const d = m.data; if (m.sameTab || !d || d.rid !== rid || !Number.isInteger(d.n) || !Number.isFinite(d.t) || !Object.hasOwn(SINAL, d.sinal)) return;
+    diretas.set(d.n + '-' + d.cam, { n: d.n, t: d.t, sinal: d.sinal, cam: String(d.cam) }); desenhar();
+  }, () => sala = null);
+  sala.on('relogio', m => { if (!m.sameTab && m.data && typeof m.data.id === 'string') acertar(m.data.id, m.data, true); }, () => {});
+}
+const direto = (topico, d) => { if (!sala?.connected()) return false; sala.emit(topico, d).catch(() => {}); return true; };
+function abrir(id) {
+  soltar.forEach(f => f()); soltar = []; rid = id; corrida = null; leituras = []; ajustes = {}; diretas.clear();
+  const p = 'corridas/' + id;
+  soltar.push(ref(p).onSnapshot(s => { if (!s.exists) return; const antes = corrida; corrida = s.data(); mudou(antes); }, falhou));
+  soltar.push(db.collection(p + '/leituras').onSnapshot(s => { leituras = s.docs.map(d => d.data()); desenhar(); }, falhou));
+  soltar.push(db.collection(p + '/ajustes').onSnapshot(s => { ajustes = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); desenhar(); }, falhou));
+}
+function mudou(antes) {
+  if (!antes || antes.status !== corrida.status || antes.inicio !== corrida.inicio) {
+    det.zerar(); minhas.clear(); bloq.clear(); $('ultimo').hidden = true;
+    if (corrida.status === 'correndo') sincronizar();
+  }
+  desenhar();
+}
+
+// ---------- acerto de relógio entre celular e painel ----------
+// O celular manda uma pergunta, o painel da largada responde com a hora dele. Vale a resposta mais rápida.
+let sinc = null, camLida = false;
+async function sincronizar() {
+  if (!db || modo !== 'camera' || !corrida?.ref || corrida.ref === eu || (sinc && sinc.ativo)) return;
+  sinc = { ativo: true, melhor: Infinity, k: 0 };
+  for (let i = 0; i < 6; i++) {
+    const k = novoId(); sinc.k = k; sinc.t1 = Date.now();
+    // pelo canal direto a resposta volta bem mais rápido; se ninguém responder, usa o banco
+    const canal = (i < 4 || sinc.melhor < 2500) && direto('relogio', { id: eu, k, alvo: corrida.ref });
+    if (!canal) await ref('relogio/' + eu).set({ k, alvo: corrida.ref || '' }).catch(() => {});
+    await new Promise(r => { sinc.solta = r; setTimeout(r, canal ? 800 : 2500); });
+  }
+  sinc.ativo = false;
+  if (sinc.melhor < 2500) {
+    offset = sinc.off; guarda('offset', { ref: corrida.ref, offset, erro: Math.round(sinc.melhor / 2) });
+  }
+  baterPonto(); desenharCam();
+}
+function acertar(id, d, peloCanal) {
+  if (d.alvo && d.alvo === eu && id !== eu && modo === 'painel' && d.k !== respondido[id]) {
+    respondido[id] = d.k;
+    if (peloCanal) direto('relogio', { id: id + '-r', k: d.k, t: Date.now() }); else ref('relogio/' + id + '-r').set({ k: d.k, t: Date.now() }).catch(() => {});
+  }
+  if (id === eu + '-r' && sinc?.ativo && d.k === sinc.k) {
+    const t3 = Date.now(), rtt = t3 - sinc.t1;
+    if (rtt < sinc.melhor) { sinc.melhor = rtt; sinc.off = d.t - (sinc.t1 + t3) / 2; }
+    sinc.solta?.();
+  }
+}
+const respondido = {};
+
+// ---------- resultado ----------
+function resultado() {
+  if (!corrida) return { ok: [], fora: [] };
+  const por = {}, fora = [], peso = { ok: 0, depois: 1, sumiu: 2, 'sem-linha': 3 };
+  const gravadas = new Set(leituras.map(l => l.n + '-' + l.cam));
+  for (const l of [...leituras, ...[...diretas].filter(([k]) => !gravadas.has(k)).map(([, l]) => l)]) {
+    if (!corrida.inicio || l.t < corrida.inicio) continue;
+    const a = por[l.n]; if (!a || peso[l.sinal] < peso[a.sinal] || (l.sinal === a.sinal && l.t < a.t)) por[l.n] = l;
+  }
+  for (const [n, a] of Object.entries(ajustes)) {
+    if (a.t) por[n] = { n: +n, t: a.t, sinal: 'mao' };
+    if (a.fora && por[n]) { fora.push(por[n]); delete por[n]; }
+  }
+  return { ok: Object.values(por).sort((a, b) => a.t - b.t), fora };
+}
+const SINAL = { ok: '', depois: 'Conferir: lido já depois da linha', sumiu: 'Conferir: ficou tapado perto da linha, tempo estimado', 'sem-linha': 'Tempo da primeira leitura (linha não calibrada)', mao: 'Marcado na mão' };
+const nome = n => corrida?.nomes?.[n] || '';
+
+function desenhar() { if (modo === 'painel') desenharPainel(); else if (modo === 'camera') desenharCam(); }
+let chaveAtl = '';
+function desenharPainel() {
+  if (!corrida) return;
+  const c = corrida, st = c.status;
+  $('pNome').textContent = c.nome;
+  $('pEstado').textContent = { pronta: 'Pronta para a largada', correndo: 'Corrida em andamento', encerrada: 'Corrida encerrada' }[st];
+  $('pEstado').className = 'pill ' + { pronta: 'falta', correndo: 'sim', encerrada: '' }[st];
+  mostrarCameras();
+  $('bLargar').hidden = st !== 'pronta'; $('bLargar').disabled = false;
+  $('bEncerrar').hidden = st !== 'correndo'; $('bReabrir').hidden = st !== 'encerrada';
+  const { ok, fora } = resultado();
+  $('pResumo').textContent = ok.length + ' de ' + c.qtd + ' chegaram';
+  $('vazio').hidden = ok.length > 0; $('lista').hidden = !ok.length;
+  $('lista').innerHTML = ok.map((l, i) => {
+    const junto = i && l.t - ok[i - 1].t < 200 ? 'Conferir ordem: chegou colado no anterior' : '';
+    const obs = [SINAL[l.sinal], junto].filter(Boolean).join('. ');
+    return `<li><span class="n pos">${i + 1}º</span><span class="n">${esc(l.n)}</span><span>${esc(nome(l.n)) || 'Atleta ' + esc(l.n)}${obs ? `<small class="${/Conferir/.test(obs) ? 'alerta' : ''}">${obs}</small>` : ''}</span><span class="tempo">${tempo(l.t - c.inicio)}<small>${i ? '+' + tempo(l.t - ok[0].t) : ''}</small></span><button data-tirar="${esc(l.n)}" aria-label="Tirar número ${esc(l.n)}" title="Tirar do resultado">×</button></li>`;
+  }).join('');
+  $('fora').innerHTML = fora.length ? '<p class="sub">Tirados do resultado: </p><div class="acoes">' + fora.map(l => `<button data-volta="${esc(l.n)}">Devolver nº ${esc(l.n)}</button>`).join('') + '</div>' : '';
+  if (document.activeElement !== $('iMin')) $('iMin').value = c.minSeg || 0;
+  const k = rid + '|' + c.qtd;
+  if (k !== chaveAtl) {
+    chaveAtl = k; if (document.activeElement !== $('iQtd')) $('iQtd').value = c.qtd;
+    $('atl').innerHTML = Array.from({ length: c.qtd }, (_, i) => i + 1).map(n => `<div class="peito"><div class="n">${n}</div><button class="ver" data-ver="${n}" aria-label="Abrir número ${n} em tela cheia">${qrSvg(n)}</button><input id="nome-${n}" data-nome="${n}" placeholder="Nome do atleta" aria-label="Nome do atleta ${n}"></div>`).join('');
+  }
+  document.querySelectorAll('[data-nome]').forEach(e => { if (e !== document.activeElement) e.value = nome(e.dataset.nome); });
+}
+const recebido = {};
+function mostrarCameras() {
+  // conectado = o celular deu sinal de vida nos últimos 30 segundos
+  const v = cameras.map(c => ({ ...c, ha: Date.now() - (recebido[c.id] ?? c.visto) })).filter(c => c.ha < (c.ligada ? 600000 : 120000))
+    .sort((a, b) => (a.pos || 'z').localeCompare(b.pos || 'z') || a.id.localeCompare(b.id));
+  const on = v.filter(c => c.ligada && c.ha < 30000), prontas = on.filter(c => c.linha && !c.teste);
+  $('pCameras').className = 'pill ' + (!v.length ? '' : prontas.length === v.length ? 'sim' : 'falta');
+  $('pCameras').textContent = !v.length ? 'Nenhuma câmera ligada' : prontas.length === v.length ? (v.length > 1 ? v.length + ' câmeras prontas' : '1 câmera pronta') : prontas.length + ' de ' + v.length + (v.length > 1 ? ' câmeras prontas' : ' câmera pronta');
+  const li = (ok, t) => `<li${ok ? '' : ' class="nao"'}>${t}</li>`;
+  $('cams').innerHTML = v.map((c, i) => {
+    const vivo = c.ha < 30000, seg = Math.round(c.ha / 1000);
+    const it = [li(vivo, vivo ? 'Conectado' : 'Sem sinal há ' + (seg < 90 ? seg + ' s' : Math.round(seg / 60) + ' min')), li(c.ligada, c.ligada ? 'Câmera ligada' : 'Câmera desligada'), li(c.linha, c.linha ? 'Linha calibrada' : 'Falta calibrar a linha')];
+    if (c.teste) it.push(li(false, 'Em modo teste: não está valendo'));
+    if (c.ligada && c.qps) it.push(li(c.qps >= 10, c.qps + ' leituras por segundo'));
+    if (corrida?.status === 'correndo') it.push(li(c.relogio === corrida.ref || c.id === corrida.ref, c.relogio === corrida.ref || c.id === corrida.ref ? 'Relógio acertado' : 'Relógio ainda não acertado'));
+    return `<div class="cam ${vivo && c.ligada && c.linha && !c.teste ? 'pronta' : 'ruim'}"><strong>${esc(c.pos || 'Celular ' + (i + 1))}</strong><ul>${it.join('')}</ul></div>`;
+  }).join('') + Object.entries(POSICOES).filter(([, p]) => !v.some(c => c.pos === p)).map(([k, p]) => `<div class="cam vaga"><strong>${p}</strong><p>Nenhum celular nesta posição.</p><button data-qr="${k}" style="margin-top:12px">Mostrar QR</button></div>`).join('');
+}
+setInterval(mostrarCameras, 5000);
+function andar() {
+  if (corrida) {
+    const a = modo === 'painel' && corrida.ref === eu ? Date.now() : agora();
+    const t = tempo(!corrida.inicio ? 0 : (corrida.status === 'encerrada' ? corrida.fim : a) - corrida.inicio);
+    const el = modo === 'camera' ? $('cRelogio') : $('pRelogio'); if (el.textContent !== t) el.textContent = t;
+  }
+  setTimeout(andar, 100);
+}
+
+// ---------- ações do painel ----------
+$('bNova').onclick = async () => {
+  if (!db) return;
+  const n = await perguntar('Nova corrida', corrida ? 'Os nomes e números são mantidos. O resultado da corrida atual continua salvo, mas sai desta tela: baixe o CSV antes se precisar.' : 'Dê um nome para a corrida.', 'Criar', corrida?.nome || 'Corrida teste');
+  if (!n) return;
+  const id = 'c' + Date.now().toString(36);
+  try {
+    await ref('corridas/' + id).set({ nome: n, status: 'pronta', inicio: null, fim: null, qtd: corrida?.qtd || 5, minSeg: corrida?.minSeg ?? 10, nomes: corrida?.nomes || {}, ref: eu });
+    await ref('config/atual').set({ corrida: id });
+  } catch (e) { falhou(e); }
+};
+$('bLargar').onclick = () => { const t = Date.now(); $('bLargar').disabled = true; ref('corridas/' + rid).update({ status: 'correndo', inicio: t, ref: eu }).catch(e => { $('bLargar').disabled = false; falhou(e); }); };
+$('bEncerrar').onclick = async () => { const t = corrida.ref === eu ? Date.now() : agora(); if (await perguntar('Encerrar corrida?', 'A câmera para de registrar chegadas. Dá para reabrir depois.', 'Encerrar')) ref('corridas/' + rid).update({ status: 'encerrada', fim: t }).catch(falhou); };
+$('bReabrir').onclick = () => ref('corridas/' + rid).update({ status: 'correndo', fim: null }).catch(falhou);
+$('fMao').onsubmit = e => {
+  e.preventDefault(); const t = corrida?.ref === eu ? Date.now() : agora(), n = parseInt($('iMao').value, 10);
+  if (corrida?.status !== 'correndo') return aviso('Dê a largada antes de marcar chegadas.');
+  if (!(n > 0 && n <= corrida.qtd)) return aviso('Esse número não existe nesta corrida.');
+  $('iMao').value = ''; ref(`corridas/${rid}/ajustes/${n}`).set({ t }).catch(falhou);
+};
+$('painel').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.tirar) ref(`corridas/${rid}/ajustes/${d.tirar}`).set({ ...(ajustes[d.tirar] || {}), fora: true }).catch(falhou);
+  if (d.volta) ref(`corridas/${rid}/ajustes/${d.volta}`).set({ ...(ajustes[d.volta] || {}), fora: false }).catch(falhou);
+  if (d.qr) conectarCelular(d.qr);
+  if (d.ver) { $('tela').hidden = false; $('tela').firstElementChild.textContent = d.ver; $('telaQr').innerHTML = qrSvg(+d.ver); }
+});
+$('telaX').onclick = () => $('tela').hidden = true;
+$('atl').addEventListener('change', e => { const n = e.target.dataset.nome; if (n) ref('corridas/' + rid).update({ nomes: { [n]: e.target.value.trim() } }).catch(falhou); });
+$('iQtd').onchange = e => { const q = Math.max(1, Math.min(300, parseInt(e.target.value, 10) || 5)); e.target.value = q; if (corrida) ref('corridas/' + rid).update({ qtd: q }).catch(falhou); };
+$('iMin').onchange = e => { const q = Math.max(0, Math.min(7200, parseInt(e.target.value, 10) || 0)); e.target.value = q; if (corrida) ref('corridas/' + rid).update({ minSeg: q }).catch(falhou); };
+const pisca = (b, t) => { const o = b.dataset.o ||= b.textContent; b.textContent = t; setTimeout(() => b.textContent = o, 2000); };
+$('bLink').onclick = e => navigator.clipboard.writeText(PARTIMO.link()).then(() => pisca(e.target, 'Link copiado'), () => { e.target.textContent = PARTIMO.link(); });
+function csv(sep) {
+  const cel = v => { v = String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return /[;"\n\t]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  return [['Posição', 'Número', 'Nome', 'Tempo', 'Observação'], ...resultado().ok.map((l, i) => [i + 1, l.n, nome(l.n), tempo(l.t - corrida.inicio), SINAL[l.sinal]])].map(r => r.map(cel).join(sep)).join('\r\n');
+}
+async function baixar(filename, data) {
+  const d = await claude.use('downloads'); if (!d) throw new Error('download indisponível aqui');
+  await d.save({ filename, data });
+}
+$('bCsv').onclick = e => baixar('resultado.csv', new Blob(['\ufeff' + csv(';')], { type: 'text/csv' })).catch(() => pisca(e.target, 'Não baixou. Use Copiar'));
+$('bCopiar').onclick = e => navigator.clipboard.writeText(csv('\t')).then(() => pisca(e.target, 'Copiado'), () => pisca(e.target, 'Não consegui copiar'));
+
+// ---------- QR e PDF ----------
+function qr(n) { const q = qrcode(1, 'H'); q.addData('CP' + String(n).padStart(3, '0'), 'Alphanumeric'); q.make(); return q; }
+function qrSvg(n) { return desenhoQr(qr(n)); }
+function desenhoQr(q) {
+  const k = q.getModuleCount(); let d = '';
+  for (let y = 0; y < k; y++) for (let x = 0; x < k; x++) if (q.isDark(y, x)) d += `M${x + 4} ${y + 4}h1v1h-1z`;
+  return `<svg viewBox="0 0 ${k + 8} ${k + 8}" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h99v99H0z"/><path d="${d}" fill="#000"/></svg>`;
+}
+// ---------- QR para conectar celular ----------
+let cxPos = 'central';
+function conectarCelular(pos) {
+  cxPos = pos; const q = qrcode(0, 'M'); q.addData(PARTIMO.link(pos)); q.make(); $('cxQr').innerHTML = desenhoQr(q);
+  $('cxAbas').innerHTML = Object.entries(POSICOES).map(([k, t]) => `<button data-qr="${k}" aria-pressed="${k === pos}">${t}</button>`).join('');
+  if (!$('conecta').open) $('conecta').showModal();
+}
+$('bConectar').onclick = () => conectarCelular(Object.keys(POSICOES).find(k => !cameras.some(c => c.ligada && c.pos === POSICOES[k] && Date.now() - (recebido[c.id] ?? c.visto) < 30000)) || 'central');
+$('cxAbas').onclick = e => { const k = e.target.dataset.qr; if (k) conectarCelular(k); };
+$('cxFecha').onclick = () => $('conecta').close();
+$('cxCopia').onclick = e => navigator.clipboard.writeText(PARTIMO.link(cxPos)).then(() => pisca(e.target, 'Link copiado'), () => pisca(e.target, 'Não consegui copiar'));
+async function gerarPdf() {
+  if (!window.jspdf) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/cronometro/jspdf.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
+  const p = new jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+  for (let n = 1; n <= corrida.qtd; n++) {
+    if (n > 1) p.addPage();
+    p.setFillColor(255, 91, 46); p.rect(0, 0, 210, 14, 'F'); p.setFont('helvetica', 'bold'); p.setTextColor(255, 255, 255); p.setFontSize(20); p.text('partimo.', 21, 9.6);
+    p.setTextColor(0, 0, 0); p.setFontSize(200); p.text(String(n), 105, 82, { align: 'center' });
+    const q = qr(n), k = q.getModuleCount(), m = 168 / k; p.setFillColor(0, 0, 0);
+    for (let y = 0; y < k; y++) for (let x = 0; x < k; x++) if (q.isDark(y, x)) {
+      let f = x; while (f + 1 < k && q.isDark(y, f + 1)) f++;
+      p.rect(21 + x * m, 98 + y * m, (f - x + 1) * m + .02, m + .02, 'F'); x = f;
+    }
+    const nm = nome(n); if (nm) { p.setFontSize(18); p.text(nm.slice(0, 40), 105, 285, { align: 'center' }); }
+  }
+  return p.output('blob');
+}
+window.gerarPdf = gerarPdf;
+$('bPdf').onclick = async () => {
+  if (!corrida) return; $('pdfMsg').textContent = 'Gerando…';
+  try { await baixar('numeros-de-peito.pdf', await gerarPdf()); $('pdfMsg').textContent = ''; } catch (e) { $('pdfMsg').textContent = 'O PDF não foi baixado. Tente de novo pelo computador.'; }
+};
+
+// ---------- câmera ----------
+let fluxo = null, leitor = null, det = new DetectorChegada(guarda('linha')), minhas = new Map(), bloq = new Map(), calibrando = null, qps = 0, conta = 0, larg = 0, alt = 0, geracao = 0;
+const tela = document.createElement('canvas'), tctx = tela.getContext('2d', { willReadFrequently: true });
+const video = $('video');
+
+function abrirLeitor() {
+  const naPagina = () => new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/cronometro/leitor.js'; s.onload = () => ok({ ler: (b, w, h) => lerQuadro(b, w, h) }); s.onerror = () => no(new Error('leitor não carregou')); document.head.append(s); });
+  return new Promise((ok, no) => {
+    let w; try { w = new Worker('/cronometro/leitor.js'); } catch { return naPagina().then(ok, no); }
+    const espera = new Map(); let id = 0, feito = false;
+    const troca = () => { if (!feito) { feito = true; w.terminate(); naPagina().then(ok, no); } };
+    const prazo = setTimeout(troca, 12000);
+    w.onerror = troca;
+    w.onmessage = e => {
+      if (e.data.erro) return troca();
+      if (e.data.pronto) { if (!feito) { feito = true; clearTimeout(prazo); ok({ ler: (b, lw, lh) => new Promise(r => { espera.set(++id, r); w.postMessage({ id, buf: b, w: lw, h: lh }, [b]); }) }); } return; }
+      espera.get(e.data.id)?.(e.data.achados); espera.delete(e.data.id);
+    };
+  });
+}
+$('bLigar').onclick = async () => {
+  if (fluxo) return desligar();
+  $('bLigar').disabled = true; aviso('Abrindo a câmera…');
+  try {
+    fluxo = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 60 } } });
+    video.srcObject = fluxo; await video.play();
+    leitor ||= await abrirLeitor();
+  } catch (e) {
+    desligar(); $('bLigar').disabled = false;
+    aviso(e?.name === 'NotAllowedError' ? 'A câmera não foi liberada. Permita o uso da câmera nas configurações do navegador para este site e toque em Ligar câmera de novo.' : e?.name === 'NotFoundError' ? 'Este aparelho não tem câmera.' : 'Não consegui abrir a câmera: ' + (e?.message || e)); return;
+  }
+  $('bLigar').disabled = false; $('bLigar').textContent = 'Desligar câmera'; $('cAcoes').hidden = false; $('cGuia').hidden = true;
+  const trilha = fluxo.getVideoTracks()[0], cap = trilha.getCapabilities?.() || {};
+  if (cap.zoom && cap.zoom.max > cap.zoom.min) {
+    const z = $('zoom'); Object.assign(z, { min: cap.zoom.min, max: Math.min(cap.zoom.max, 5), step: .1 }); z.value = trilha.getSettings().zoom || 1; $('lZoom').hidden = false;
+    z.onchange = () => { trilha.applyConstraints({ advanced: [{ zoom: +z.value }] }).catch(() => {}); if (det.limiar) { mudarLinha(null); aviso('O zoom mudou: calibre a linha de novo.'); } };
+  }
+  trilha.onended = () => { desligar(); aviso('A câmera foi desligada pelo aparelho. Ligue de novo.'); };
+  aviso(det.limiar ? 'Linha calibrada. Se o celular mudou de lugar, calibre de novo.' : 'Agora calibre: alguém fica em cima da linha com o número no peito e você toca em Calibrar linha.');
+  try { await navigator.wakeLock?.request('screen'); } catch {}
+  sincronizar(); baterPonto(); lerSempre(++geracao);
+};
+function desligar() {
+  geracao++; if (!fluxo) return; if (teste) $('bTeste').onclick(); fluxo.getTracks().forEach(t => { t.onended = null; t.stop(); }); fluxo = null; video.srcObject = null;
+  $('bLigar').textContent = 'Ligar câmera'; $('cAcoes').hidden = true; $('cGuia').hidden = false; baterPonto();
+}
+const quadro = () => new Promise(r => {
+  let ok = false; const f = (_, m) => { if (ok) return; ok = true; let t = Date.now(); if (m?.captureTime) { const at = performance.now() - m.captureTime; if (at >= 0 && at < 500) t -= at; } r(t); };
+  if (video.requestVideoFrameCallback) { video.requestVideoFrameCallback(f); setTimeout(f, 400); } else requestAnimationFrame(() => f());
+});
+async function lerSempre(g) {
+  let ult = 0;
+  while (fluxo && g === geracao) {
+    const t = await quadro(); if (!video.videoWidth || document.hidden) { await new Promise(r => setTimeout(r, 200)); continue; }
+    const f = Math.min(1, 1920 / Math.max(video.videoWidth, video.videoHeight));
+    larg = Math.round(video.videoWidth * f); alt = Math.round(video.videoHeight * f);
+    if (tela.width !== larg || tela.height !== alt) { tela.width = larg; tela.height = alt; }
+    tctx.drawImage(video, 0, 0, larg, alt);
+    const achados = await leitor.ler(tctx.getImageData(0, 0, larg, alt).data.buffer, larg, alt);
+    if (!fluxo || g !== geracao) return;
+    conta++; tratar(achados, t + offset);
+    if (t - ult > 1000) { qps = Math.round(conta * 1000 / (t - ult)); if (ult) desenharCam(); conta = 0; ult = t; }
+  }
+}
+// ---------- modo teste: conta cada passada e explica o que aconteceu ----------
+let teste = null;
+$('bTeste').onclick = () => {
+  teste = teste ? null : { vistos: new Map(), n: 0 };
+  $('bTeste').setAttribute('aria-pressed', !!teste); $('bTeste').textContent = teste ? 'Sair do teste' : 'Testar leitura';
+  $('cTeste').hidden = !teste; $('tLista').textContent = ''; $('tQtd').textContent = 0;
+  if (!teste) { det.zerar(); bloq.clear(); }
+  aviso(teste ? 'Teste ligado: as chegadas NÃO estão valendo.' : 'Teste desligado.'); baterPonto();
+};
+function testar(achados, t) {
+  for (const a of achados) {
+    const v = teste.vistos.get(a.n) || { ini: t, k: 0, max: 0 }; v.fim = t; v.k++; v.max = Math.max(v.max, a.tam); teste.vistos.set(a.n, v);
+    aviso(`Vendo nº ${a.n}` + (det.limiar ? a.tam >= det.limiar ? ': passou da linha' : `: ${Math.round(a.tam / det.limiar * 100)}% do tamanho da linha` : ''));
+  }
+  for (const [n, v] of teste.vistos) if (t - v.fim > 1000) {
+    teste.vistos.delete(n); $('tQtd').textContent = ++teste.n;
+    const li = document.createElement('li'), b = document.createElement('b'), cruzou = !det.limiar || v.max >= det.limiar; li.className = cruzou ? 'sim' : 'nao';
+    b.textContent = `Nº ${n}: ` + (!det.limiar ? 'lido' : cruzou ? 'lido e cruzou a linha' : 'lido, mas não chegou na linha');
+    li.append(b, `${v.k} ${v.k > 1 ? 'leituras' : 'leitura'} em ${((v.fim - v.ini) / 1000).toFixed(1).replace('.', ',')} s` + (det.limiar ? `, chegou a ${Math.round(v.max / det.limiar * 100)}% do tamanho da linha` : ''));
+    $('tLista').prepend(li); if ($('tLista').children.length > 30) $('tLista').lastChild.remove();
+  }
+}
+function tratar(achados, t) {
+  if (calibrando) {
+    if (achados.length) calibrando.push(Math.max(...achados.map(a => a.tam)));
+  } else if (teste) {
+    testar(achados, t);
+  } else if (corrida?.status === 'correndo') {
+    // quem já estava parado na frente da câmera quando a contagem abriu só vale depois de sair de vista
+    const aberto = t >= corrida.inicio + (corrida.minSeg || 0) * 1000;
+    for (const a of achados) {
+      if (a.n > corrida.qtd) { aviso(`Nº ${a.n} não existe nesta corrida.`); continue; }
+      if (minhas.has(a.n)) { if (t - minhas.get(a.n).t > 3000) aviso(`Nº ${a.n} já chegou (${tempo(minhas.get(a.n).t - corrida.inicio)}). Cada número vale uma vez por corrida.`); continue; }
+      if (!aberto) aviso(`Vendo nº ${a.n}, mas ainda está nos primeiros ${corrida.minSeg} segundos, que são ignorados.`);
+      else if (det.limiar && a.tam < det.limiar) aviso(`Vendo nº ${a.n}: ${Math.round(a.tam / det.limiar * 100)}% do tamanho da linha`);
+      const b = bloq.get(a.n);
+      if (!aberto || (b && t - b < 1500)) { if (!det.limiar || a.tam >= det.limiar) { bloq.set(a.n, t); continue; } if (!aberto) continue; }
+      const c = det.ver(a.n, a.tam, t); if (c) registrar(c);
+    }
+    det.conferirSumidos(t).forEach(registrar);
+  } else if (achados.length) aviso('Lendo: ' + achados.map(a => a.n).join(', ') + '. Aguardando a largada no painel.');
+  pintar(achados);
+}
+function registrar(c) {
+  minhas.set(c.n, c); direto('chegada', { rid, n: c.n, t: c.t, sinal: c.sinal, cam: eu });
+  const fila = guarda('fila') || []; fila.push({ p: `corridas/${rid}/leituras/${c.n}-${eu}`, d: { ...c, cam: eu } }); guarda('fila', fila); filaMem = fila;
+  $('ultimo').hidden = false; $('ultimo').textContent = `Nº ${c.n} ${nome(c.n)}  ${tempo(c.t - corrida.inicio)}`;
+  aviso(c.sinal === 'ok' ? 'Chegada registrada' : SINAL[c.sinal]); try { navigator.vibrate?.(80); } catch {}
+  enviarFila();
+}
+// Sem internet a leitura fica guardada no celular e sobe quando o sinal voltar.
+let filaMem = guarda('fila') || [], enviando = false;
+async function enviarFila() {
+  if (enviando || !db || !filaMem.length) return; enviando = true;
+  while (filaMem.length) {
+    const i = filaMem[0];
+    try { await Promise.race([ref(i.p).set(i.d), new Promise((_, no) => setTimeout(() => no(new Error('sem resposta')), 8000))]); }
+    catch (e) { if (e?.code === 'invalid_argument') aviso('Esta conta não pode gravar. Leia de novo o QR do painel.'); break; }
+    filaMem = filaMem.slice(1); guarda('fila', filaMem);
+  }
+  enviando = false; desenharCam();
+}
+function mudarLinha(v) { det.limiar = v; guarda('linha', v); baterPonto(); desenharCam(); }
+$('bCalibrar').onclick = async () => {
+  if (calibrando) return; calibrando = []; aviso('Calibrando… fique parado em cima da linha.');
+  await new Promise(r => setTimeout(r, 2500)); const v = calibrando.sort((a, b) => a - b); calibrando = null;
+  if (v.length < 4) return aviso('Não consegui ler o número em cima da linha. Aproxime o celular, melhore a luz ou use zoom, e tente de novo.');
+  mudarLinha(v[v.length >> 1]); const px = det.limiar * Math.max(larg, alt);
+  aviso(px < 90 ? 'Linha calibrada, mas o QR está pequeno na imagem. Aproxime o celular da linha para ler com folga.' : 'Linha calibrada. Não mexa mais no celular.');
+};
+$('bSemLinha').onclick = () => { mudarLinha(null); aviso('Sem linha: vai valer a primeira leitura de cada número.'); };
+function pintar(ach) {
+  const c = $('marca'), r = c.getBoundingClientRect(), e = Math.min(2, devicePixelRatio || 1);
+  if (c.width !== Math.round(r.width * e)) { c.width = Math.round(r.width * e); c.height = Math.round(r.height * e); }
+  const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height);
+  const k = Math.min(c.width / larg, c.height / alt), w = larg * k, h = alt * k, ox = (c.width - w) / 2, oy = (c.height - h) / 2;
+  if (det.limiar) { const l = det.limiar * Math.max(w, h); x.strokeStyle = '#ffffff99'; x.setLineDash([10, 8]); x.lineWidth = 2 * e; x.strokeRect(ox + (w - l) / 2, oy + (h - l) / 2, l, l); x.setLineDash([]); }
+  for (const a of ach) {
+    const passou = minhas.has(a.n) || (det.limiar && a.tam >= det.limiar);
+    x.strokeStyle = x.fillStyle = passou ? '#c8f25a' : '#ff5b2e'; x.lineWidth = 4 * e; x.beginPath();
+    a.q.forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](ox + p[0] * w, oy + p[1] * h)); x.closePath(); x.stroke();
+    x.font = `800 ${26 * e}px "Bricolage Grotesque",system-ui,sans-serif`; x.fillText('Nº ' + a.n, ox + a.q[0][0] * w, oy + a.q[0][1] * h - 8 * e);
+  }
+}
+function desenharCam() {
+  if (modo !== 'camera') return;
+  if (corrida) { $('cNome').textContent = corrida.nome; $('cEstado').textContent = { pronta: 'Aguardando a largada', correndo: 'Valendo: ' + minhas.size + ' chegadas lidas aqui', encerrada: 'Corrida encerrada' }[corrida.status]; }
+  const o = guarda('offset'), rel = corrida?.ref === eu ? 'mesmo aparelho do painel' : o && o.ref === corrida?.ref ? 'relógio acertado (±' + Math.max(.01, o.erro / 1000).toFixed(2).replace('.', ',') + ' s)' : 'relógio ainda não acertado: deixe o painel aberto';
+  $('cInfo').textContent = [det.limiar ? 'Linha calibrada' : 'Linha não calibrada', fluxo ? qps + ' leituras por segundo em ' + larg + '×' + alt : '', rel, filaMem.length ? filaMem.length + ' chegadas esperando internet' : ''].filter(Boolean).join(' · ');
+}
+let ponto = false, denovo = false;
+async function baterPonto() {
+  if (!db || modo !== 'camera') return; if (ponto) { denovo = true; return; } ponto = true;
+  do { denovo = false; await ref('cameras/' + eu).set({ visto: Math.round(agora()), ligada: !!fluxo, linha: !!det.limiar, qps: fluxo ? qps : 0, teste: !!teste, pos: $('cPos').value, relogio: guarda('offset')?.ref || '' }).catch(() => {}); } while (denovo);
+  ponto = false;
+}
+$('cPos').value = $('cPos').value || guarda('pos') || ''; $('cPos').onchange = () => { guarda('pos', $('cPos').value); if (location.hash !== '#camera') location.hash = 'camera'; baterPonto(); };
+setInterval(() => { if (fluxo && !document.hidden) baterPonto(); }, 10000);
+setInterval(() => { if (fluxo) { const o = guarda('offset'); if (corrida?.ref !== eu && o?.ref !== corrida?.ref) sincronizar(); } }, 30000);
+{ const o = guarda('offset'); if (o) offset = o.offset; }
+
+// ---------- guia ----------
+{
+  const ALC = [[17, 6.5], [12, 4.75], [10, 3.5], [8, 2.25]], br = v => String(v).replace('.', ',');
+  $('gBarras').innerHTML = ALC.map(([c, m]) => `<div class="barra${c >= 12 ? ' bom' : ''}"><b>${c} cm</b><i style="width:${m / 6.5 * 100}%"></i><span>${br(m)} m</span></div>`).join('');
+  $('gProb').innerHTML = [
+    ['Lido já depois da linha', 'A câmera só viu o número quando a pessoa já tinha passado. Aumente a distância visível antes da linha ou melhore a luz.'],
+    ['Ficou tapado perto da linha', 'Alguém entrou na frente e o tempo foi estimado. Confira na filmagem.'],
+    ['Chegou colado no anterior', 'Menos de 0,2 segundo entre os dois. Decida a ordem pela filmagem.'],
+    ['Linha não calibrada', 'O sistema está usando a primeira leitura, que acontece antes da linha. Calibre.'],
+    ['Relógio ainda não acertado', 'O celular não conseguiu falar com o painel. Deixe o painel aberto e confira a internet dos dois.'],
+    ['Atleta não apareceu', 'Digite o número em Marcar na mão assim que a pessoa cruzar.']
+  ].map(([t, x]) => `<div><h3>${t}</h3><p>${x}</p></div>`).join('');
+  const base = 66;                                   // tamanho do QR na tela quando a pessoa está na linha
+  const mover = () => {
+    const d = 7 - $('gDist').value / 100 * 5.4, s = base * 3 / d, x = 180, y = 138, falta = d - 3, passou = falta < .05;
+    const q = qr(3), k = q.getModuleCount(), m = s / k; let p = '';
+    for (let i = 0; i < k; i++) for (let j = 0; j < k; j++) if (q.isDark(i, j)) p += `M${(x - s / 2 + j * m).toFixed(2)} ${(y - s / 2 + i * m).toFixed(2)}h${m.toFixed(2)}v${m.toFixed(2)}h-${m.toFixed(2)}z`;
+    const cor = passou ? '#c8f25a' : '#ff5b2e', w = s * 1.25;
+    $('gAtl').innerHTML = `<clipPath id="gCorte"><rect x="4" y="4" width="352" height="222" rx="20"/></clipPath><g clip-path="url(#gCorte)"><rect x="${x - w}" y="${y - w * .95}" width="${w * 2}" height="${w * 4}" rx="${w * .4}" fill="#8b6cff"/><circle cx="${x}" cy="${y - w * 1.45}" r="${w * .45}" fill="#ece4d6"/><rect x="${x - w / 2}" y="${y - w / 2}" width="${w}" height="${w}" fill="#fff"/><path d="${p}" fill="#000"/><rect x="${x - s / 2}" y="${y - s / 2}" width="${s}" height="${s}" fill="none" stroke="${cor}" stroke-width="3"/></g>`;
+    for (const [a, v] of [['x', x - base / 2], ['y', y - base / 2], ['width', base], ['height', base]]) $('gQuadro').setAttribute(a, v);
+    $('gFaixa').setAttribute('fill', cor); $('gMsg').style.fill = '#0e1220';
+    $('gMsg').textContent = passou ? 'Nº 3 cruzou: chegada registrada' : 'Nº 3 lido, ainda não cruzou';
+    $('gRot').textContent = Math.abs(falta) < .05 ? 'Em cima da linha' : falta > 0 ? `Faltam ${br(falta.toFixed(1))} m para a linha` : `Passou ${br((-falta).toFixed(1))} m da linha`;
+  };
+  $('gDist').oninput = mover; mover();
+}
+
+rota(); andar(); conectar();
+}
+</script>
+</body>
+</html>

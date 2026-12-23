@@ -20,7 +20,18 @@ const nextConfig: NextConfig = {
     },
   },
   async headers() {
-    return [{ source: "/:path*", headers: cabecalhosDeSeguranca }];
+    return [
+      { source: "/:path*", headers: cabecalhosDeSeguranca },
+      // só a cronometragem pode usar a câmera
+      {
+        source: "/app/cronometro",
+        headers: [{ key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" }],
+      },
+    ];
+  },
+  async rewrites() {
+    // página estática em public/cronometro (câmera, leitor de QR e painel)
+    return [{ source: "/app/cronometro", destination: "/cronometro/index.html" }];
   },
 };
 

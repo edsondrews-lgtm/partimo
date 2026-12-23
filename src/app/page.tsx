@@ -552,6 +552,12 @@ function Cronometro() {
           >
             Ver exemplo de resultados com mapa <ArrowRight className="h-5 w-5" />
           </Link>
+          <a
+            href="/app/cronometro#guia"
+            className="mt-4 flex items-center gap-2 font-semibold underline-offset-4 hover:underline"
+          >
+            Em teste: chegada lida pela câmera do celular <ArrowRight className="h-4 w-4" />
+          </a>
         </div>
 
         <div className="rounded-[2rem] bg-ink p-5 text-areia shadow-2xl sm:p-7">
