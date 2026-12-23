@@ -27,6 +27,8 @@ dialog{border:0;border-radius:24px;padding:24px;max-width:420px;width:calc(100% 
 </style>
 </head>
 <body>
+<style>#semBanco{background:var(--obst);color:#fff;padding:10px max(5vw,16px);font-size:15px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}#semBanco a{color:#fff;font-weight:700}.demo #bConectar,.demo [data-qr],.demo #bLink{display:none}</style>
+<div id="semBanco" hidden><span><b>Modo de teste, sem banco.</b> Funciona só neste navegador: dê a largada no painel e abra a câmera aqui mesmo.</span><a href="#painel">Painel</a><a href="#camera">Câmera</a><a href="#guia">Guia</a></div>
 
 <style>
 .pista{color:var(--areia);background:radial-gradient(#ffffff10 1px,transparent 1px) 0 0/18px 18px,radial-gradient(60% 90% at 100% 0,#ff5b2e4d,transparent 70%),radial-gradient(50% 80% at 0 100%,#8b6cff40,transparent 70%),var(--ink)}
@@ -238,7 +240,7 @@ dialog{border:0;border-radius:24px;padding:24px;max-width:420px;width:calc(100% 
 </style>
 <dialog id="entrar" aria-labelledby="eTit"><h2 id="eTit">Entrar no painel</h2><p class="sub">Acesso da organização da prova.</p>
 <form id="fEntrar" style="display:grid;gap:10px;margin-top:14px"><label for="eMail">E-mail</label><input id="eMail" type="email" autocomplete="username" required><label for="eSenha">Senha</label><input id="eSenha" type="password" autocomplete="current-password" required><button class="forte">Entrar</button><span id="eMsg" role="status"></span></form><p style="margin:14px 0 0"><a href="#guia" style="color:inherit">Ver o guia de montagem</a></p></dialog>
-<div id="semBanco" hidden style="position:fixed;left:16px;right:16px;bottom:16px;z-index:8;background:var(--largada);color:#0e1220;border-radius:18px;padding:16px 20px;font-weight:600">A cronometragem ainda não está ligada ao banco de dados. Só o <a href="#guia" style="color:inherit">guia</a> funciona por enquanto.</div>
+
 <dialog id="conecta" aria-labelledby="cxTit"><h2 id="cxTit">Conectar celular</h2><div class="abas" id="cxAbas"></div><div id="cxQr"></div>
 <ol><li>Aponte a câmera do celular para o QR e abra o link. Não precisa de login.</li><li>Toque em <b>Ligar câmera</b>.</li></ol>
 <p class="sub">Quem tem este QR consegue registrar chegadas. Mostre só para a equipe.</p>

@@ -52,6 +52,8 @@ Os arquivos ficam em `public/cronometro/` (página estática, sem React):
 - `leitor.js`: leitor de QR (ZXing), gerado no repositório `corrida`
 - `banco.js`: login, código da corrida e ligação com o Supabase
 
+Sem as variáveis do Supabase, a página abre em modo de teste: painel e câmera funcionam no mesmo navegador, sem login.
+
 Para ligar:
 
 1. Rode `supabase/cronometro.sql` no SQL Editor do Supabase.

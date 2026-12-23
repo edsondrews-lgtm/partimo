@@ -15,7 +15,19 @@
   window.PARTIMO = { link: pos => base + (pos ? '-' + pos : '') + (codigo ? '~' + codigo : '') };
 
   const erro = e => ({ code: ['42501', '22023', '54000'].includes(e?.code) ? 'invalid_argument' : 'unavailable', message: e?.message || String(e) });
-  const rpc = async (nome, args) => { const { data, error } = await sb.rpc(nome, args); if (error) throw erro(error); return data; };
+  // Sem banco configurado: modo de teste, tudo guardado neste navegador.
+  const demo = {
+    crono_ler: ({ p_colecao, p_desde }) => Object.keys(localStorage).filter(k => k.startsWith('demo:' + p_colecao + '/')).map(k => ({ caminho: k.slice(5), ...JSON.parse(localStorage.getItem(k)) }))
+      .filter(l => pai(l.caminho) === p_colecao && (!p_desde || Date.parse(l.atualizado) > Date.parse(p_desde))),
+    crono_gravar: ({ p_caminho: p, p_dados: d, p_juntar }) => {
+      const v = JSON.parse(localStorage.getItem('demo:' + p) || 'null')?.dados;
+      if (p_juntar) d = { ...v, ...d, ...(d.nomes ? { nomes: { ...v?.nomes, ...d.nomes } } : {}) };
+      localStorage.setItem('demo:' + p, JSON.stringify({ dados: d, atualizado: new Date().toISOString() }));
+    }
+  };
+  const rpc = async (nome, args) => {
+    if (!sb) return demo[nome](args);
+     const { data, error } = await sb.rpc(nome, args); if (error) throw erro(error); return data; };
 
   // ---------- coleções: cópia local, atualizada só com o que mudou ----------
   const cols = new Map();
@@ -77,7 +89,11 @@
     emit: (t, d) => canal.send({ type: 'broadcast', event: 'sala', payload: { t, d } })
   };
   function abrirCanal() {
-    canal = sb.channel('crono-' + codigo, { config: { broadcast: { self: false } } });
+    if (sb) canal = sb.channel('crono-' + codigo, { config: { broadcast: { self: false } } });
+    else {                                             // entre abas e janelas do mesmo navegador
+      const bc = new BroadcastChannel('partimo-crono'), fs = {}; bc.onmessage = e => fs[e.data.event]?.(e.data);
+      canal = { on: (_, { event }, f) => { fs[event] = f; }, subscribe: f => f('SUBSCRIBED'), send: async m => bc.postMessage(m) };
+    }
     // "mudou" é só um aviso: o conteúdo sempre é relido do banco
     canal.on('broadcast', { event: 'mudou' }, m => { const c = cols.get(m.payload?.c); if (c) c.ler(); });
     canal.on('broadcast', { event: 'sala' }, m => (topicos.get(m.payload?.t) || []).forEach(f => f({ data: m.payload.d, sameTab: false })));
@@ -86,7 +102,7 @@
   }
 
   const baixar = { save: async ({ filename, data }) => { const a = document.createElement('a'); a.href = URL.createObjectURL(data instanceof Blob ? data : new Blob([data])); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); return { status: 'saved' }; } };
-  window.claude = { use: async n => n === 'downloads' ? baixar : (await acesso, n === 'db' ? (sb ? db : null) : n === 'room' ? sala : null) };
+  window.claude = { use: async n => n === 'downloads' ? baixar : (await acesso, n === 'db' ? db : n === 'room' ? sala : null) };
 
   // ---------- entrada ----------
   function pedirLogin() {
@@ -100,7 +116,7 @@
     };
   }
   addEventListener('DOMContentLoaded', async () => {
-    if (!sb) { const f = () => { if (location.hash !== '#guia') $('semBanco').hidden = false; else $('semBanco').hidden = true; }; f(); addEventListener('hashchange', f); return; }
+    if (!sb) { document.body.classList.add('demo'); $('semBanco').hidden = false; abrirCanal(); liberar(); return; }
     const { data: { session } } = await sb.auth.getSession();
     const painel = () => { if (noPainel() && !session) pedirLogin(); else if ($('entrar').open) $('entrar').close(); };
     addEventListener('hashchange', painel); painel();
